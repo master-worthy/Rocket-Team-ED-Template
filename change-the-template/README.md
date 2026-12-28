@@ -17,13 +17,13 @@ There are two pages, A4 landscape and A4 portrait. Each page is two files in the
 
 The portrait page has the same two files, with `Portrait` in the name.
 
-Three things have to stay as they are, or the installer and the Rocket Team ED window stop working properly:
+Three things have to stay as they are, or the installer and the IITBRT ED window stop working properly:
 
 - the start of the file names, `Rocket_Team_ED_`
 - the text **Your Name** in the Drawn By box
 - the text **Phone No.** in the Contact box
 
-The Rocket Team ED window looks for those two texts and swaps them for each person's own details. So never save the template with a real name or number in it.
+The IITBRT ED window looks for those two texts and swaps them for each person's own details. So never save the template with a real name or number in it.
 
 ## Two ways to change it
 
@@ -190,7 +190,7 @@ Do this on your own PC before anyone else gets the new version.
     - **GitHub website:** open the repository, choose **Add file > Upload files**, and drag in everything *inside* this template folder. Write what you changed and click **Commit changes**.
     - **Git:** `git add -A`, then `git commit -m "New logo"`, then `git push`.
     - **Team drive:** replace the whole folder, so old and new files don't mix.
-4. The Rocket Team ED window tells everyone about it within a day. Anything you upload counts as a new version.
+4. The IITBRT ED window tells everyone about it within a day. Anything you upload counts as a new version.
 
 If a new version turns out to be bad, open the file on GitHub and click **History** to get an older one back.
 

@@ -1,5 +1,5 @@
-# Removes everything the Rocket Team ED template put on this PC. Drawings stay as they are.
-# To run it, use "Remove from this PC" in the Rocket Team ED window, or paste this line into PowerShell:
+# Removes everything the IITBRT ED template put on this PC. Drawings stay as they are.
+# To run it, use "Remove from this PC" in the IITBRT ED window, or paste this line into PowerShell:
 #   irm https://raw.githubusercontent.com/master-worthy/Rocket-Team-ED-Template/HEAD/remove.ps1 | iex
 
 param([switch]$Yes)
@@ -8,7 +8,7 @@ param([switch]$Yes)
     param([bool]$Sure)
     $ErrorActionPreference = 'Stop'
 
-    # The Rocket Team ED window, if it is running. Leaves out the ones of other people who are signed in to the same PC.
+    # The IITBRT ED window, if it is running. Leaves out the ones of other people who are signed in to the same PC.
     function Get-App {
         $session = (Get-Process -Id $PID).SessionId
         Get-Process -Name 'RocketTeamED' -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session }
@@ -30,10 +30,10 @@ param([switch]$Yes)
 
     try {
         Write-Host ''
-        Write-Host '  Rocket Team ED template: remove' -ForegroundColor Cyan
+        Write-Host '  IITBRT ED template: remove' -ForegroundColor Cyan
         Write-Host ''
         if (-not $Sure) {
-            Write-Host '  This removes the Rocket Team ED pages, the Rocket Team ED window and your details from this PC.'
+            Write-Host '  This removes the IITBRT ED pages, the IITBRT ED window and your details from this PC.'
             Write-Host '  Drawings you have already made stay as they are.'
             if ((Read-Host '  Go ahead? (y/n)').Trim() -notmatch '^y') { Write-Host '  Nothing was removed.'; return }
             Write-Host ''
@@ -73,8 +73,10 @@ param([switch]$Yes)
 
         # 3. The window, its shortcuts and the details
         foreach ($place in 'Programs', 'Startup') {
-            $shortcut = Join-Path ([Environment]::GetFolderPath($place)) 'Rocket Team ED.lnk'
-            if (Test-Path -LiteralPath $shortcut) { Remove-Item -LiteralPath $shortcut -Force }
+            foreach ($name in 'IITBRT ED.lnk', 'Rocket Team ED.lnk') {      # the new and the old name
+                $shortcut = Join-Path ([Environment]::GetFolderPath($place)) $name
+                if (Test-Path -LiteralPath $shortcut) { Remove-Item -LiteralPath $shortcut -Force }
+            }
         }
         foreach ($try in 1..10) {       # Windows can hold on to a program for a moment after it closes
             if (-not (Test-Path -LiteralPath $app)) { break }

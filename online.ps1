@@ -1,4 +1,4 @@
-# Installs the newest Rocket Team ED template straight from GitHub, so there is nothing to download or extract.
+# Installs the newest IITBRT ED template straight from GitHub, so there is nothing to download or extract.
 # To run it, paste this line into PowerShell:
 #   irm https://raw.githubusercontent.com/master-worthy/Rocket-Team-ED-Template/HEAD/online.ps1 | iex
 
@@ -10,7 +10,7 @@
     $folder = Join-Path ([IO.Path]::GetTempPath()) ('RocketTeamED_' + [guid]::NewGuid().ToString('N'))
     try {
         Write-Host ''
-        Write-Host '  Getting the newest Rocket Team ED template from GitHub ...'
+        Write-Host '  Getting the newest IITBRT ED template from GitHub ...'
         New-Item -ItemType Directory -Path $folder | Out-Null
         $zip = Join-Path $folder 'template.zip'
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12

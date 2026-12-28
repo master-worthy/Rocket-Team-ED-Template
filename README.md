@@ -1,6 +1,6 @@
-# Rocket Team ED template
+# IITBRT ED: Engineering Drawing template
 
-The team's engineering drawing (ED) pages for SolidWorks, with the border, title block and logo already on them. There's an **A4 landscape** and an **A4 portrait** page. They work in **SolidWorks 2025 and newer**.
+The IIT Bombay Rocket Team's engineering drawing (ED) pages for SolidWorks, with the border, title block and logo already on them. There's an **A4 landscape** and an **A4 portrait** page. They work in **SolidWorks 2025 and newer**.
 
 ![The A4 landscape and A4 portrait pages, with the title block in the bottom-right corner](images/preview.png)
 
@@ -39,7 +39,7 @@ Then fill in your details as above. For a lab PC or a script, open a terminal in
 .\Install.bat -PagesOnly
 ```
 
-`-PagesOnly` leaves out the Rocket Team ED window.
+`-PagesOnly` leaves out the IITBRT ED window.
 
 ### What it puts on your PC
 
@@ -50,9 +50,9 @@ There are two pages, `Rocket_Team_ED_A4_Landscape` and `Rocket_Team_ED_A4_Portra
 | Both `.slddrt` files | `C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2025\lang\english\sheetformat` | Puts the pages in the sheet size list |
 | Both `.DRWDOT` files | `C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2025\templates` | Puts them under File > New > Advanced |
 | Both `.slddrt` files again | `C:\ProgramData\RocketTeam` | Gives extra sheets in a drawing the same page |
-| The Rocket Team ED window and your details | `%LOCALAPPDATA%\RocketTeamED` | Puts your name and contact on each drawing |
+| The IITBRT ED window and your details | `%LOCALAPPDATA%\RocketTeamED` | Puts your name and contact on each drawing |
 
-If you have several SolidWorks versions, it does the first two for each version from 2025 on. The Rocket Team ED window is in the Start menu. It starts together with Windows and waits next to the clock. It only looks at SolidWorks while you're working in it, and once a day it asks GitHub if there's a newer version.
+If you have several SolidWorks versions, it does the first two for each version from 2025 on. The IITBRT ED window is in the Start menu. It starts together with Windows and waits next to the clock. It only looks at SolidWorks while you're working in it, and once a day it asks GitHub if there's a newer version.
 
 It also changes one SolidWorks setting: under **Tools > Options > Default Templates**, it chooses **Prompt user to select document template**. That's what makes the pages show up under Make Drawing from Part and Make Drawing from Assembly. SolidWorks then also asks for a template in a few other cases, such as when you mirror a part.
 
@@ -68,7 +68,7 @@ Pick any of these. You get the same page.
 
 Then:
 
-1. The Rocket Team ED window asks which name and contact to use. Choose them and click **Put it in the drawing**.
+1. The IITBRT ED window asks which name and contact to use. Choose them and click **Put it in the drawing**.
 2. Place the views. If you started without one open, click **Browse** and choose the part or assembly first.
 3. Double-click the title block, type over whatever else needs changing, and click the green tick.
 4. Save it as a normal drawing.
@@ -81,9 +81,9 @@ Then:
 
 ## Name and contact
 
-The Rocket Team ED window pops up for every drawing that has no name in it yet. It offers your full name, first name or initials, and your phone, your email or the IITBRT email. It remembers what you chose last time.
+The IITBRT ED window pops up for every drawing that has no name in it yet. It offers your full name, first name or initials, and your phone, your email or the IITBRT email. It remembers what you chose last time.
 
-- **To change them on the drawing that's open:** find **Rocket Team ED** in the Start menu, or click the rocket next to the clock. It works on older Rocket Team drawings too.
+- **To change them on the drawing that's open:** find **IITBRT ED** in the Start menu, or click the rocket next to the clock. It works on older Rocket Team drawings too.
 - **To change your details:** click **My details** in that window.
 - **To type it yourself, or if the window doesn't come up:** double-click the title block, type your name and contact, and click the green tick. This always works, because the boxes are part of the page.
 
@@ -91,7 +91,7 @@ Text that's too long gets smaller by itself, and larger again when you shorten i
 
 ## Update
 
-The Rocket Team ED window tells you when there's a new version. Click the message to install it. You can also click **Check for updates** in the window, or paste [the install line](#install) again. Your details stay as they are.
+The IITBRT ED window tells you when there's a new version. Click the message to install it. You can also click **Check for updates** in the window, or paste [the install line](#install) again. Your details stay as they are.
 
 Drawings you've already made keep their old page. To switch one over, right-click an empty part of the sheet, choose **Properties**, click **Browse**, pick the matching `.slddrt` file, then **Apply Changes**. Check the title block afterwards, because you may have to type some of it again.
 
@@ -115,14 +115,14 @@ It doesn't work the other way round: a template saved in a newer version won't o
 | The sheet size list never appears | Your normal drawing template already has a page in it. In Tools > Options > Default Templates, set **Drawings** to `Drawing.drwdot` in the `templates` folder. Or use one of the other ways to [make a drawing](#make-a-drawing). |
 | "The sheet format could not be located" when you add a sheet | Click **Browse** and pick the page you're using in `C:\ProgramData\RocketTeam`. |
 | Title is empty | Place a view of a saved part or assembly first, then press Ctrl+Q. |
-| Date is empty | Put your name in with the Rocket Team ED window. The date goes in together with it. |
+| Date is empty | Put your name in with the IITBRT ED window. The date goes in together with it. |
 | Double-clicking the title block does nothing | In the tree on the left, open Sheet1 > Sheet Format, right-click **Title Block Table**, and choose **Enter Title Block Data**. |
 | Dimensions are in inches | Click the units in the bottom-right corner of SolidWorks and choose **MMGS**. |
 | The border is cut off when you print | Most printers can't print right up to the edge of the paper. In **File > Page Setup**, choose **Scale to fit**. |
-| The Rocket Team ED window doesn't come up for a new drawing | Open **Rocket Team ED** from the Start menu. It only pops up by itself while the title block still says "Your Name" or "Phone No.". Also check that SolidWorks isn't running as administrator. |
+| The IITBRT ED window doesn't come up for a new drawing | Open **IITBRT ED** from the Start menu. It only pops up by itself while the title block still says "Your Name" or "Phone No.". Also check that SolidWorks isn't running as administrator. |
 | "Windows keeps this window away from SolidWorks" | Restart the PC, then open SolidWorks normally, not as administrator. |
 | "SolidWorks didn't take it" | Finish or cancel the command that's open in SolidWorks, then try again. |
-| "The Rocket Team ED window could not be set up" | The pages are installed and work. Type your name in each drawing, or try [installing](#install) again. |
+| "The IITBRT ED window could not be set up" | The pages are installed and work. Type your name in each drawing, or try [installing](#install) again. |
 | "Skipping SolidWorks 2025: this template needs SolidWorks 2026 or newer" | Someone saved the template in a newer version. Ask whoever looks after it to rebuild it in the older one. |
 | The pages disappeared after a SolidWorks update | [Install it](#install) again. |
 | The line for PowerShell doesn't work | Check your internet connection. Some networks block the address in it, so try your phone's hotspot, or [install from a download](#install-from-a-download). |
@@ -135,11 +135,11 @@ It doesn't work the other way round: a template saved in a newer version won't o
 3. Do the same for the next two rows of the table. Create the `RocketTeam` folder if it isn't there.
 4. In SolidWorks, go to Tools > Options > Default Templates and choose **Prompt user to select document template**.
 
-You won't have the Rocket Team ED window this way, so type your name in each drawing.
+You won't have the IITBRT ED window this way, so type your name in each drawing.
 
 ## Remove it
 
-Click **Remove from this PC** in the Rocket Team ED window. If you don't have that window, paste this line into PowerShell:
+Click **Remove from this PC** in the IITBRT ED window. If you don't have that window, paste this line into PowerShell:
 
 ```
 irm https://raw.githubusercontent.com/master-worthy/Rocket-Team-ED-Template/HEAD/remove.ps1 | iex
@@ -155,7 +155,7 @@ It deletes the pages, the window and your details. Drawings you've already made 
 | `Install.bat` | The installer for a downloaded copy |
 | `remove.ps1` | Removes everything again |
 | `template` | The SolidWorks files it installs |
-| `app` | The Rocket Team ED window |
+| `app` | The IITBRT ED window |
 | `change-the-template` | Guide and tools for changing the logo, layout, page sizes or default text |
 | `scripts` | The code behind the installer |
 | `images` | Pictures used in the guides |

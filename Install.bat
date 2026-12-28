@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Rocket Team ED template
+title IITBRT ED template
 
 if not exist "%~dp0scripts\install.ps1" goto incomplete
 if not exist "%~dp0scripts\solidworks.ps1" goto incomplete

@@ -1,10 +1,10 @@
-# Installs the Rocket Team ED pages into every SolidWorks version on this PC that can open them,
-# and sets up the Rocket Team ED window, which puts a person's name and contact on each new drawing.
+# Installs the IITBRT ED pages into every SolidWorks version on this PC that can open them,
+# and sets up the IITBRT ED window, which puts a person's name and contact on each new drawing.
 #
 # online.ps1 and Install.bat run this. Options, for a command line:
 #   .\Install.bat -Name "Asha Rao" -Phone 9876543210 -Email asha@example.com
 #   .\Install.bat -NoQuestions      doesn't open a window at the end
-#   .\Install.bat -PagesOnly        installs the pages without the Rocket Team ED window
+#   .\Install.bat -PagesOnly        installs the pages without the IITBRT ED window
 #   .\Install.bat -SheetFormatFolder "D:\My formats"      if SolidWorks keeps its sheet formats somewhere unusual
 
 param(
@@ -84,7 +84,7 @@ function Copy-WithCheck($Copies) {
 $exitCode = 0
 try {
     Write-Host ''
-    Write-Host '  Rocket Team ED template' -ForegroundColor Cyan
+    Write-Host '  IITBRT ED template' -ForegroundColor Cyan
     Write-Host ''
 
     # 1. Check the download
@@ -148,7 +148,7 @@ try {
         throw 'Try again as administrator: right-click PowerShell or Install.bat and choose "Run as administrator". Or see "Install by hand" in README.md.'
     }
 
-    # 4. Set up the Rocket Team ED window. The pages also work without it.
+    # 4. Set up the IITBRT ED window. The pages also work without it.
     $window = $false
     if (-not $PagesOnly) {
         try {
@@ -156,7 +156,7 @@ try {
             $window = $true
         }
         catch {
-            Write-Host "  The Rocket Team ED window could not be set up ($($_.Exception.Message.Trim().TrimEnd('.')))." -ForegroundColor Yellow
+            Write-Host "  The IITBRT ED window could not be set up ($($_.Exception.Message.Trim().TrimEnd('.')))." -ForegroundColor Yellow
             Write-Host '  The pages work without it: double-click the title block in a drawing and type your name.'
         }
     }
@@ -168,8 +168,8 @@ try {
     foreach ($page in $pages) { Write-Host "    $page" }
     Write-Host ''
     if ($window) {
-        Write-Host '  The Rocket Team ED window then asks which name and contact to put on the drawing.'
-        Write-Host '  You can also open it yourself: look for Rocket Team ED in the Start menu.'
+        Write-Host '  The IITBRT ED window then asks which name and contact to put on the drawing.'
+        Write-Host '  You can also open it yourself: look for IITBRT ED in the Start menu.'
     }
     else {
         Write-Host '  If SolidWorks does not list them, go to Tools > Options > Default Templates and choose'

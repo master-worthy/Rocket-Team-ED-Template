@@ -1,4 +1,4 @@
-# Rebuilds every page of the Rocket Team ED template from layout.psd1 and logo.png.
+# Rebuilds every page of the IITBRT ED template from layout.psd1 and logo.png.
 # Rebuild_Template.bat runs this. README.md in this folder explains how to use it.
 #
 # It uses the oldest SolidWorks on this PC (2025 or newer), so the result works for as many people as possible.
@@ -299,7 +299,7 @@ function Test-Layout($Layout) {
     }
     foreach ($needed in 'Your Name', 'Phone No.') {
         if (@($Layout.Boxes | Where-Object { $_.Text -eq $needed }).Count -ne 1) {
-            throw "layout.psd1: Boxes needs one box that says '$needed'. The Rocket Team ED window swaps it for each person's details."
+            throw "layout.psd1: Boxes needs one box that says '$needed'. The IITBRT ED window swaps it for each person's details."
         }
     }
 }
@@ -341,7 +341,7 @@ function Wait-ForLook([string]$PageName) {
         'Click OK here when there is no dashed line.'
     ) -join "`n"
     $alwaysOnTop = 4096
-    (New-Object -ComObject WScript.Shell).Popup($text, 0, 'Rocket Team ED template', $alwaysOnTop) | Out-Null
+    (New-Object -ComObject WScript.Shell).Popup($text, 0, 'IITBRT ED template', $alwaysOnTop) | Out-Null
 }
 
 # Draws one page and saves both of its files. Returns what the summary needs.
@@ -407,7 +407,7 @@ $changing = $false
 $exitCode = 0
 try {
     Write-Host ''
-    Write-Host '  Rocket Team ED template: rebuild' -ForegroundColor Cyan
+    Write-Host '  IITBRT ED template: rebuild' -ForegroundColor Cyan
     Write-Host ''
 
     # 1. Read and check the layout

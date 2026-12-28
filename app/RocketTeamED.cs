@@ -1,4 +1,4 @@
-// The Rocket Team ED window. It runs quietly next to SolidWorks, asks which name and contact to put on a new
+// The IITBRT ED window. It runs quietly next to SolidWorks, asks which name and contact to put on a new
 // Rocket Team drawing, and keeps the text in the title block at a size that fits its box.
 //
 // The installer turns this file into RocketTeamED.exe on each PC, with the compiler that comes with Windows.
@@ -618,7 +618,7 @@ namespace RocketTeam
 
             tray.Icon = LoadIcon(SystemInformation.SmallIconSize);
             window.Icon = LoadIcon(SystemInformation.IconSize);
-            tray.Text = "Rocket Team ED";
+            tray.Text = "IITBRT ED";
             tray.ContextMenuStrip = new ContextMenuStrip();
             tray.ContextMenuStrip.Items.Add("Name and contact for this drawing", null, delegate { Show(); });
             tray.ContextMenuStrip.Items.Add("My details", null, delegate { EditDetails(); });
@@ -801,8 +801,8 @@ namespace RocketTeam
 
         void Remove()
         {
-            DialogResult answer = MessageBox.Show("Remove the Rocket Team ED pages, this window and your details from this PC?\n\nDrawings you have already made stay as they are.",
-                "Rocket Team ED", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            DialogResult answer = MessageBox.Show("Remove the IITBRT ED pages, this window and your details from this PC?\n\nDrawings you have already made stay as they are.",
+                "IITBRT ED", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
             if (answer != DialogResult.OK) return;
             if (details.AskedBefore == "no") try { TitleBlock.AskForTemplates(false); } catch (Exception problem) { Remember(problem); }
             Files.PowerShell("-File \"" + Files.Remove + "\" -Yes");
@@ -853,17 +853,17 @@ namespace RocketTeam
         {
             if (newest.Length != 40)
             {
-                if (askedFor) MessageBox.Show("Could not reach GitHub. Check your internet connection and try again.", "Rocket Team ED");
+                if (askedFor) MessageBox.Show("Could not reach GitHub. Check your internet connection and try again.", "IITBRT ED");
                 return;
             }
             details.LastCheck = today;
             details.Save();
             if (newest == installed)
             {
-                if (askedFor) MessageBox.Show("You have the newest version.", "Rocket Team ED");
+                if (askedFor) MessageBox.Show("You have the newest version.", "IITBRT ED");
             }
-            else if (!askedFor) tray.ShowBalloonTip(10000, "Rocket Team ED", "There is a new version. Click here to install it.", ToolTipIcon.Info);
-            else if (MessageBox.Show("There is a new version. Install it now?\n\nYour details stay as they are.", "Rocket Team ED", MessageBoxButtons.OKCancel) == DialogResult.OK) Install();
+            else if (!askedFor) tray.ShowBalloonTip(10000, "IITBRT ED", "There is a new version. Click here to install it.", ToolTipIcon.Info);
+            else if (MessageBox.Show("There is a new version. Install it now?\n\nYour details stay as they are.", "IITBRT ED", MessageBoxButtons.OKCancel) == DialogResult.OK) Install();
         }
 
         public static void Install()
@@ -935,7 +935,7 @@ namespace RocketTeam
 
         public event EventHandler Chosen, WantsDetails, WantsUpdate, WantsRemoval;
 
-        public ChoiceWindow(Details details) : base("Rocket Team ED")
+        public ChoiceWindow(Details details) : base("IITBRT ED")
         {
             this.details = details;
             Button put = Button("Put it in the drawing", true), close = Button("Not now", false);
@@ -1031,7 +1031,7 @@ namespace RocketTeam
     // The person's own details
     class DetailsWindow : RocketWindow
     {
-        public DetailsWindow(Details details) : base("Rocket Team ED: my details")
+        public DetailsWindow(Details details) : base("IITBRT ED: my details")
         {
             TextBox name = Box(details.Name), first = Box(details.FirstName), initials = Box(details.Initials), phone = Box(details.Phone), email = Box(details.Email);
             Add("Full name", name);

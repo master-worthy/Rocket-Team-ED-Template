@@ -1,4 +1,4 @@
-# Used by install.ps1. Sets up the Rocket Team ED window (app\RocketTeamED.cs) for the person who is signed in.
+# Used by install.ps1. Sets up the IITBRT ED window (app\RocketTeamED.cs) for the person who is signed in.
 
 $appFolder  = Join-Path $env:LOCALAPPDATA 'RocketTeamED'
 $appProgram = Join-Path $appFolder 'RocketTeamED.exe'
@@ -120,8 +120,12 @@ function Install-App([string]$Root, $Copies, $Details, [switch]$Quiet) {
     }
     if ($known.Count -gt 0) { Set-Content -LiteralPath $saved -Value $known -Encoding UTF8 }
 
-    New-Shortcut -Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Rocket Team ED.lnk') -Arguments ''
-    New-Shortcut -Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'Rocket Team ED.lnk') -Arguments '/background'
+    foreach ($place in 'Programs', 'Startup') {      # the name it had at first
+        $old = Join-Path ([Environment]::GetFolderPath($place)) 'Rocket Team ED.lnk'
+        if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Force }
+    }
+    New-Shortcut -Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'IITBRT ED.lnk') -Arguments ''
+    New-Shortcut -Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'IITBRT ED.lnk') -Arguments '/background'
 
     # Starts in its own folder, so that it doesn't keep the downloaded one in use
     $hasName = @($known | Where-Object { $_ -match '^name=.' }).Count -gt 0
@@ -132,7 +136,7 @@ function Install-App([string]$Root, $Copies, $Details, [switch]$Quiet) {
     $me = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
     if ($me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         $place = if ($how -eq '/background') { 'Startup' } else { 'Programs' }
-        $link = Join-Path ([Environment]::GetFolderPath($place)) 'Rocket Team ED.lnk'
+        $link = Join-Path ([Environment]::GetFolderPath($place)) 'IITBRT ED.lnk'
         try { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList """$link""" } catch { Write-Verbose $_.Exception.Message }
         foreach ($try in 1..20) {
             Start-Sleep -Milliseconds 250

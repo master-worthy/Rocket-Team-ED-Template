@@ -1,4 +1,4 @@
-# The layout of the Rocket Team ED template.
+# The layout of the IITBRT ED template.
 # Change values here, save the file, then run Rebuild_Template.bat. README.md in this folder explains how.
 #
 # Distances are in millimetres. Text sizes are in points.
@@ -14,7 +14,7 @@
         @{ Name = 'A4_Portrait';  Width = 210; Height = 297 }
     )
 
-    # The team's own email. Everyone can choose it as the contact in the Rocket Team ED window.
+    # The team's own email. Everyone can choose it as the contact in the IITBRT ED window.
     # A change here doesn't need a rebuild, only an upload to GitHub.
     TeamEmail = 'iitbrocketteam@gmail.com'
 
@@ -62,7 +62,7 @@
     )
 
     # Boxes people can type in. Text is what every new drawing starts with. X, Y is the top-left corner.
-    # Keep 'Your Name' and 'Phone No.' exactly like this: the Rocket Team ED window swaps them for each person's details.
+    # Keep 'Your Name' and 'Phone No.' exactly like this: the IITBRT ED window swaps them for each person's details.
     Boxes = @(
         @{ Text = 'mm';                X = 17.3; Y = 27.3; Size = 16 }
         @{ Text = 'Aluminum 6061- T6'; X = 57.8; Y = 27.0; Size = 16 }

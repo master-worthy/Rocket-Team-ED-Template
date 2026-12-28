@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Rocket Team ED template: rebuild
+title IITBRT ED template: rebuild
 
 if not exist "%~dp0rebuild_template.ps1" goto incomplete
 if not exist "%~dp0layout.psd1" goto incomplete
@@ -15,7 +15,7 @@ exit /b %result%
 :incomplete
 echo.
 echo   Some files are missing. Run this from the change-the-template folder inside the
-echo   complete, extracted Rocket Team ED template folder.
+echo   complete, extracted IITBRT ED template folder.
 echo.
 pause
 exit /b 1
