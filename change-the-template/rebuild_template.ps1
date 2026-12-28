@@ -299,7 +299,7 @@ function Test-Layout($Layout) {
     }
     foreach ($needed in 'Your Name', 'Phone No.') {
         if (@($Layout.Boxes | Where-Object { $_.Text -eq $needed }).Count -ne 1) {
-            throw "layout.psd1: Boxes needs one box that says '$needed'. Install.bat swaps it for each person's details."
+            throw "layout.psd1: Boxes needs one box that says '$needed'. The Rocket Team ED window swaps it for each person's details."
         }
     }
 }

@@ -4,7 +4,7 @@ The team's engineering drawing (ED) pages for SolidWorks, with the border, title
 
 ![The A4 landscape and A4 portrait pages, with the title block in the bottom-right corner](images/preview.png)
 
-**On this page:** [Install](#install) | [Make a drawing](#make-a-drawing) | [Update](#update) | [New SolidWorks version](#new-solidworks-version) | [Fix a problem](#fix-a-problem) | [Install by hand](#install-by-hand) | [Remove it](#remove-it)
+**On this page:** [Install](#install) | [Make a drawing](#make-a-drawing) | [Name and contact](#name-and-contact) | [Update](#update) | [New SolidWorks version](#new-solidworks-version) | [Fix a problem](#fix-a-problem) | [Install by hand](#install-by-hand) | [Remove it](#remove-it)
 
 **Want to change the logo, the layout, the page sizes or the default text?** See the guide in [change-the-template](change-the-template/README.md).
 
@@ -19,8 +19,7 @@ You need Windows, and SolidWorks 2025 or newer that has been opened at least onc
     irm https://raw.githubusercontent.com/master-worthy/Rocket-Team-ED-Template/HEAD/online.ps1 | iex
     ```
 
-3. **Type your name, then your phone number or email.** They will be filled in on every drawing you start. Press Enter to leave one out. On a shared PC, leave both out, because everyone on that PC gets the same pages.
-4. **Wait for "Done".** If you typed your details, SolidWorks opens by itself, which can take a minute or two. Leave it alone until the window says Done.
+3. **Fill in your details** in the window that opens: your full name, phone, email and IITBRT email. Leave out what you don't want to use, and click **Save**. They stay on your PC.
 
 If Windows asks for permission to make changes, click **Yes**. You only see this if Windows protects the SolidWorks folder on your PC.
 
@@ -32,12 +31,15 @@ Use this if you got the folder from the team drive, or if the line above doesn't
 2. **Extract it.** Right-click the ZIP and choose **Extract All**. It doesn't work from inside the ZIP.
 3. **Double-click `Install.bat`** in the extracted folder. Windows may show it as just "Install". If it says **"Windows protected your PC"** and you got this from the team's own GitHub or drive, click **More info**, then **Run anyway**.
 
-Then type your name and number as above. To skip the questions, open a terminal in the extracted folder and use one of these:
+Then fill in your details as above. For a lab PC or a script, open a terminal in the extracted folder and use one of these:
 
 ```
-.\Install.bat -Name "Asha Rao" -Contact 9876543210
+.\Install.bat -Name "Asha Rao" -Phone 9876543210 -Email asha@example.com -TeamEmail asha@team.example
 .\Install.bat -NoQuestions
+.\Install.bat -PagesOnly
 ```
+
+`-PagesOnly` leaves out the Rocket Team ED window.
 
 ### What it puts on your PC
 
@@ -48,8 +50,11 @@ There are two pages, `Rocket_Team_ED_A4_Landscape` and `Rocket_Team_ED_A4_Portra
 | Both `.slddrt` files | `C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2025\lang\english\sheetformat` | Puts the pages in the sheet size list |
 | Both `.DRWDOT` files | `C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2025\templates` | Puts them under File > New > Advanced |
 | Both `.slddrt` files again | `C:\ProgramData\RocketTeam` | Gives extra sheets in a drawing the same page |
+| The Rocket Team ED window and your details | `%LOCALAPPDATA%\RocketTeamED` | Puts your name and contact on each drawing |
 
-If you have several SolidWorks versions, it does the first two for each version from 2025 on. It also changes one SolidWorks setting: under **Tools > Options > Default Templates**, it chooses **Prompt user to select document template**. That's what makes the pages show up under Make Drawing from Part. SolidWorks then also asks for a template in a few other cases, such as when you mirror a part.
+If you have several SolidWorks versions, it does the first two for each version from 2025 on. The Rocket Team ED window is in the Start menu. It starts together with Windows and waits next to the clock. It only looks at SolidWorks while you're working in it, and once a day it asks GitHub if there's a newer version.
+
+It also changes one SolidWorks setting: under **Tools > Options > Default Templates**, it chooses **Prompt user to select document template**. That's what makes the pages show up under Make Drawing from Part. SolidWorks then also asks for a template in a few other cases, such as when you mirror a part.
 
 ## Make a drawing
 
@@ -63,9 +68,10 @@ Pick any of these. You get the same page.
 
 Then:
 
-1. Place the views. If you started without a part, click **Browse** and choose it first.
-2. Double-click the title block, type over whatever needs changing, and click the green tick.
-3. Save it as a normal drawing.
+1. The Rocket Team ED window asks which name and contact to use. Choose them and click **Put it in the drawing**.
+2. Place the views. If you started without a part, click **Browse** and choose it first.
+3. Double-click the title block, type over whatever else needs changing, and click the green tick.
+4. Save it as a normal drawing.
 
 **Part Name** and **Date** fill in by themselves once a part is on the page. Part Name is the part's file name.
 
@@ -73,9 +79,20 @@ Then:
 
 **To switch a drawing between landscape and portrait,** right-click an empty part of the sheet, choose **Properties**, untick **Only show standard formats**, pick the other page, and click **Apply Changes**. Then move your views to fit.
 
+## Name and contact
+
+The Rocket Team ED window offers your full name, first name, "A. Rao", "Asha R." or initials, and your phone, email or IITBRT email. It remembers what you chose last time.
+
+- **To change them on the drawing that's open:** find **Rocket Team ED** in the Start menu, or click the rocket next to the clock. It works on older Rocket Team drawings too.
+- **To change your details:** click **My details** in that window.
+- **To get the same name and contact every time:** untick **Ask me for every new drawing**.
+- **To type something else in the drawing itself:** double-click the title block, as with any other box.
+
+Text that's too long gets smaller by itself, and larger again when you shorten it. A long email or name goes on two lines. This also works for the material and the part name, a few seconds after you change them.
+
 ## Update
 
-[Install it](#install) again. The line there always gets the newest version and replaces the old one.
+The Rocket Team ED window tells you when there's a new version. Click the message to install it. You can also click **Check for updates** in the window, or paste [the install line](#install) again. Your details stay as they are.
 
 Drawings you've already made keep their old page. To switch one over, right-click an empty part of the sheet, choose **Properties**, click **Browse**, pick the matching `.slddrt` file, then **Apply Changes**. Check the title block afterwards, because you may have to type some of it again.
 
@@ -101,22 +118,32 @@ It doesn't work the other way round: a template saved in a newer version won't o
 | Double-clicking the title block does nothing | In the tree on the left, open Sheet1 > Sheet Format, right-click **Title Block Table**, and choose **Enter Title Block Data**. |
 | Dimensions are in inches | Click the units in the bottom-right corner of SolidWorks and choose **MMGS**. |
 | The border is cut off when you print | Most printers can't print right up to the edge of the paper. In **File > Page Setup**, choose **Scale to fit**. |
-| "Could not fill in your details" | The pages are installed, but without your name. Close SolidWorks and [install it](#install) again, or [add your name by hand](#install-by-hand). |
+| The Rocket Team ED window doesn't come up for a new drawing | Open **Rocket Team ED** from the Start menu. Check that **Ask me for every new drawing** is ticked, and that SolidWorks isn't running as administrator. |
+| "SolidWorks didn't take it" | Finish or cancel the command that's open in SolidWorks, then try again. |
+| "The Rocket Team ED window could not be set up" | The pages are installed and work. Type your name in each drawing, or try [installing](#install) again. |
 | "Skipping SolidWorks 2025: this template needs SolidWorks 2026 or newer" | Someone saved the template in a newer version. Ask whoever looks after it to rebuild it in the older one. |
 | The pages disappeared after a SolidWorks update | [Install it](#install) again. |
-| The line for PowerShell doesn't work | Check your internet connection, or [install from a download](#install-from-a-download). |
+| The line for PowerShell doesn't work | Check your internet connection. Some networks block the address in it, so try your phone's hotspot, or [install from a download](#install-from-a-download). |
 | Windows won't run `Install.bat`, or says that running scripts is disabled | [Install by hand](#install-by-hand). |
 
 ## Install by hand
 
 1. Open File Explorer, paste the first folder from [the table above](#what-it-puts-on-your-pc) into the address bar, and press Enter. (`ProgramData` is hidden, so you can't click your way there.) If your SolidWorks isn't 2025, change the year in the path.
 2. Copy the two `.slddrt` files from the `template` folder into it.
-3. Do the same for the other two rows of the table. Create the `RocketTeam` folder if it isn't there.
-4. **To add your name:** start a drawing from the sheet size list, double-click the title block, type your name and number, and click the green tick. Then choose **File > Save Sheet Format** and save over the same page in the `sheetformat` folder. Do this once for each page.
+3. Do the same for the next two rows of the table. Create the `RocketTeam` folder if it isn't there.
+4. In SolidWorks, go to Tools > Options > Default Templates and choose **Prompt user to select document template**.
+
+You won't have the Rocket Team ED window this way, so type your name in each drawing.
 
 ## Remove it
 
-Delete the files listed in [the table above](#what-it-puts-on-your-pc). Drawings you've already made keep working. If you don't want SolidWorks to ask for a template any more, go to Tools > Options > Default Templates and choose **Always use these default document templates**.
+Click **Remove from this PC** in the Rocket Team ED window. If you don't have that window, paste this line into PowerShell:
+
+```
+irm https://raw.githubusercontent.com/master-worthy/Rocket-Team-ED-Template/HEAD/remove.ps1 | iex
+```
+
+It deletes the pages, the window and your details. Drawings you've already made keep working.
 
 ## What's in this folder
 
@@ -124,7 +151,9 @@ Delete the files listed in [the table above](#what-it-puts-on-your-pc). Drawings
 |---|---|
 | `online.ps1` | The online installer. The line under [Install](#install) runs it. |
 | `Install.bat` | The installer for a downloaded copy |
+| `remove.ps1` | Removes everything again |
 | `template` | The SolidWorks files it installs |
+| `app` | The Rocket Team ED window |
 | `change-the-template` | Guide and tools for changing the logo, layout, page sizes or default text |
 | `scripts` | The code behind the installer |
 | `images` | Pictures used in the guides |

@@ -58,7 +58,7 @@
     )
 
     # Boxes people can type in. Text is what every new drawing starts with. X, Y is the top-left corner.
-    # Keep 'Your Name' and 'Phone No.' exactly like this: Install.bat swaps them for each person's details.
+    # Keep 'Your Name' and 'Phone No.' exactly like this: the Rocket Team ED window swaps them for each person's details.
     Boxes = @(
         @{ Text = 'mm';                X = 17.3; Y = 27.3; Size = 16 }
         @{ Text = 'Aluminum 6061- T6'; X = 57.8; Y = 27.0; Size = 16 }
