@@ -331,6 +331,13 @@ namespace RocketTeam
             if (sheet == null) return Nothing("There is no drawing open in SolidWorks.");
             dynamic table = sheet.TitleBlock;
             object[] notes = table == null ? null : table.GetNotes() as object[];
+            bool all = notes == null;
+            if (all)
+            {
+                // SolidWorks doesn't list the boxes. Look through every text on the page, if it is ours.
+                notes = document.GetFirstView().GetNotes() as object[];
+                if (notes == null || !new string[] { "Drawn By", "Contact", "Revision" }.All(heading => notes.Any(note => Box.Flat((string)((dynamic)note).GetText()) == heading))) notes = null;
+            }
             if (notes == null) return Nothing(OtherPage);
             double[] page = sheet.GetProperties2() as double[];
             if (page == null) return Nothing(OtherPage);
@@ -347,7 +354,8 @@ namespace RocketTeam
                 string text = Box.Flat(note.GetText());
                 Box box = At(note.GetAnnotation().GetPosition() as double[], left) ?? At(Extent(note), left)
                     ?? Layout.Boxes.FirstOrDefault(candidate => candidate.Text == text && text != "");
-                if (box != null) block.fields.Add(new Field { Box = box, Note = note, Text = text });
+                if (all && box != null && !Near(note, box)) box = null;
+                if (box != null && !block.fields.Any(field => field.Box == box)) block.fields.Add(new Field { Box = box, Note = note, Text = text });
             }
             if (block.Text(Layout.NameText) == null || block.Text(Layout.ContactText) == null) return Nothing(OtherPage);
 
@@ -366,6 +374,12 @@ namespace RocketTeam
             if (at == null) return null;
             return Layout.Boxes.Where(box => Math.Abs(at[0] * 1000 - left - box.X) < 1.5)
                 .OrderBy(box => Math.Abs(at[1] * 1000 - Layout.Margin - box.Y)).FirstOrDefault();
+        }
+
+        static bool Near(dynamic note, Box box)
+        {
+            double[] at = note.GetAnnotation().GetPosition() as double[];
+            return at != null && Math.Abs(at[1] * 1000 - Layout.Margin - box.Y) < 5;
         }
 
         // How much room a text really takes, as SolidWorks measures it: left, bottom, 0, right, top, 0, in metres
@@ -589,6 +603,7 @@ namespace RocketTeam
         readonly Dictionary<string, string> seen = new Dictionary<string, string>();    // the texts it already made fit
         readonly Dictionary<string, string> last = new Dictionary<string, string>();    // the texts at the previous look
         readonly ChoiceWindow window;
+        string poppedUpFor;         // the drawing the window came up for by itself
         string waitingFor;          // the drawing that gets the name as soon as SolidWorks is free
         DetailsWindow editing;
         int ticks, tries, solidWorksProcess;
@@ -682,8 +697,14 @@ namespace RocketTeam
                 {
                     asked.Add(block.Key);
                     Show();
+                    poppedUpFor = block.Key;
                 }
-                else FitChanges(block);
+                else
+                {
+                    // Somebody typed their name straight into the title block instead: the window isn't needed any more
+                    if (window.Visible && poppedUpFor == block.Key && block.Text(Layout.NameText) != Layout.NameText && block.Idle()) window.Hide();
+                    FitChanges(block);
+                }
             }
             block = null;
             GC.Collect();       // lets go of everything that belongs to SolidWorks

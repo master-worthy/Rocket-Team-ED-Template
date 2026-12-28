@@ -85,7 +85,7 @@ The Rocket Team ED window pops up for every drawing that has no name in it yet. 
 
 - **To change them on the drawing that's open:** find **Rocket Team ED** in the Start menu, or click the rocket next to the clock. It works on older Rocket Team drawings too.
 - **To change your details:** click **My details** in that window.
-- **To type something else in the drawing itself:** double-click the title block, as with any other box.
+- **To type it yourself, or if the window doesn't come up:** double-click the title block, type your name and contact, and click the green tick. This always works, because the boxes are part of the page.
 
 Text that's too long gets smaller by itself, and larger again when you shorten it. A very long one goes on two lines. This also works for the material and the title, a few seconds after you change them.
 
