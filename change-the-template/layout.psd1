@@ -16,7 +16,7 @@
 
     # The team's own email. Everyone can choose it as the contact in the Rocket Team ED window.
     # A change here doesn't need a rebuild, only an upload to GitHub.
-    TeamEmail = 'sample@iitbrt.com'
+    TeamEmail = 'iitbrocketteam@gmail.com'
 
     Margin = 2.5        # from the edge of the page to the thick border
 
