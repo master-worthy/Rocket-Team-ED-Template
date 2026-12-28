@@ -51,7 +51,7 @@
 
     # Headings that never change. X, Y is the top-left corner of the text.
     Headings = @(
-        @{ Text = 'Title';     X =   1.3; Y = 41.7; Size = 24 }
+        @{ Text = 'Title';     X =  12.3; Y = 41.7; Size = 24 }
         @{ Text = 'Unit';      X =   2.0; Y = 28.4; Size = 18 }
         @{ Text = 'Material';  X =  32.0; Y = 28.4; Size = 18 }
         @{ Text = 'Date';      X = 111.2; Y = 28.1; Size = 18 }
@@ -74,8 +74,8 @@
 
     # Text SolidWorks fills in by itself. Here X is the middle of the text.
     Automatic = @(
-        @{ Text = '$PRPSHEET:"SW-File Name(File Name)"'; X =  97.7; Y = 40.5; Size = 22 }     # Title: the file name of the part or assembly
-        @{ Text = '$PRP:"SW-Short Date(Short Date)"';    X = 143.0; Y = 27.0; Size = 16 }     # Date
+        @{ Text = '$PRPSHEET:"SW-File Name(File Name)"'; X = 100.0; Y = 40.5; Size = 22 }     # Title: the file name of the part or assembly
+        @{ Text = '$PRP:"SW-Short Date(Short Date)"';    X = 142.5; Y = 27.0; Size = 16 }     # Date
     )
 
     # logo.png is centred in this area. It is scaled to fit and never stretched.

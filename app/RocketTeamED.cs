@@ -303,6 +303,7 @@ namespace RocketTeam
         readonly List<Field> fields = new List<Field>();
 
         public string Title, Key, PartName = "";
+        double left;        // where the title block starts, in millimetres
 
         TitleBlock() { }
 
@@ -332,6 +333,7 @@ namespace RocketTeam
             block.Title = document.GetTitle();
             block.Key = block.Title + "|" + sheet.GetName();
             double left = page[5] * 1000 - Layout.Margin - Layout.BlockWidth;
+            block.left = left;
             foreach (dynamic note in notes)
             {
                 string text = Box.Flat(note.GetText());
@@ -473,7 +475,15 @@ namespace RocketTeam
         void FitPartName()
         {
             dynamic note = PartNameNote();
-            if (note != null) Fit(note, Layout.PartName, PartNameIn(note));
+            if (note == null) return;
+            Fit(note, Layout.PartName, PartNameIn(note));
+
+            // This one is centred between its left and right line
+            drawing.GraphicsRedraw2();
+            double[] extent = Extent(note), at = note.GetAnnotation().GetPosition() as double[];
+            if (extent == null || at == null || extent[3] <= extent[0]) return;
+            double off = (left + Layout.PartName.X) / 1000 - (extent[0] + extent[3]) / 2;
+            if (Math.Abs(off) > 0.0002 && Math.Abs(off) < 0.08) note.GetAnnotation().SetPosition2(at[0] + off, at[1], at[2]);
         }
 
         // Changes the text size and keeps the text vertically centred in its box
