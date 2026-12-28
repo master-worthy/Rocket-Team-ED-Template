@@ -37,13 +37,23 @@ namespace RocketTeam
 {
     public static class TitleBlockFiller
     {
-        public static void Fill(int version, string[] drawings, string[] sheetFormats, string[] find, string[] replace, int[] oldSize, int[] newSize)
+        // Opens SolidWorks, and makes it list the templates when someone chooses Make Drawing from Part
+        public static void ShowTemplates(int version) { Start(version); }
+
+        static SldWorks Start(int version)
         {
             SldWorks sw = (SldWorks)Activator.CreateInstance(Type.GetTypeFromProgID("SldWorks.Application." + version, true));
             string answered = sw.RevisionNumber();
             if (!answered.StartsWith(version + ".")) throw new Exception("a different SolidWorks version is running");
             sw.Visible = true;
             sw.UserControl = true;    // leaves SolidWorks open afterwards
+            sw.SetUserPreferenceToggle((int)swUserPreferenceToggle_e.swAlwaysUseDefaultTemplates, false);
+            return sw;
+        }
+
+        public static void Fill(int version, string[] drawings, string[] sheetFormats, string[] find, string[] replace, int[] oldSize, int[] newSize)
+        {
+            SldWorks sw = Start(version);
             for (int i = 0; i < drawings.Length; i++) FillPage(sw, drawings[i], sheetFormats[i], find, replace, oldSize, newSize);
         }
 
@@ -264,6 +274,7 @@ try {
     $Contact = Get-CleanText $Contact
 
     $personalYear = 0
+    $listed = $false    # whether SolidWorks now lists the templates for Make Drawing from Part
     if ($Name -or $Contact) {
         $find = @(); $replace = @(); $oldSize = @(); $newSize = @()
         $nameBox    = Get-Box -Text $nameText -Size 16 -Room 41
@@ -286,6 +297,7 @@ try {
             [RocketTeam.TitleBlockFiller]::Fill($solidWorks.Number, $drawings, $sheetFormats,
                 [string[]]$find, [string[]]$replace, [int[]]$oldSize, [int[]]$newSize)
             $personalYear = $solidWorks.Year
+            $listed = $true
         }
         catch {
             $reason = $_.Exception
@@ -294,6 +306,16 @@ try {
             Write-Host '  Installing the standard version instead. You can type your name in each drawing,'
             Write-Host '  or close SolidWorks and run this again.'
         }
+    }
+    elseif ($solidWorks -and -not $NoQuestions) {
+        try {
+            Write-Host "  SolidWorks $($solidWorks.Year) will open to change one setting, which can take a minute."
+            Add-Type -Path $solidWorks.Library
+            Add-Type -TypeDefinition $fillTitleBlock -ReferencedAssemblies $solidWorks.Library -IgnoreWarnings
+            [RocketTeam.TitleBlockFiller]::ShowTemplates($solidWorks.Number)
+            $listed = $true
+        }
+        catch { Write-Verbose $_.Exception.Message }    # the closing message says how to do it by hand
     }
 
     # 5. Copy everything into place
@@ -327,6 +349,10 @@ try {
     Write-Host '  Done.' -ForegroundColor Green
     Write-Host ''
     Write-Host '  To start a drawing in SolidWorks:'
+    if ($listed) {
+        Write-Host '    open your part, then File > Make Drawing from Part'
+        Write-Host '  or without a part:'
+    }
     if (@($targets | Where-Object { $_.Templates }).Count -gt 0) {
         Write-Host '    File > New > Advanced'
         Write-Host '  or, if you like the sheet size list:'
@@ -335,6 +361,11 @@ try {
     Write-Host ''
     Write-Host '  Then pick one of these:'
     foreach ($page in $pages) { Write-Host "    $page" }
+    if (-not $listed) {
+        Write-Host ''
+        Write-Host '  To see them under File > Make Drawing from Part too, go to Tools > Options > Default Templates'
+        Write-Host '  and choose "Prompt user to select document template".'
+    }
 }
 catch {
     Write-Host ''

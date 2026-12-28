@@ -49,19 +49,21 @@ There are two pages, `Rocket_Team_ED_A4_Landscape` and `Rocket_Team_ED_A4_Portra
 | Both `.DRWDOT` files | `C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2025\templates` | Puts them under File > New > Advanced |
 | Both `.slddrt` files again | `C:\ProgramData\RocketTeam` | Gives extra sheets in a drawing the same page |
 
-If you have several SolidWorks versions, it does the first two for each version from 2025 on. It doesn't change any SolidWorks settings.
+If you have several SolidWorks versions, it does the first two for each version from 2025 on. It also changes one SolidWorks setting: under **Tools > Options > Default Templates**, it chooses **Prompt user to select document template**. That's what makes the pages show up under Make Drawing from Part. SolidWorks then also asks for a template in a few other cases, such as when you mirror a part.
 
 ## Make a drawing
 
-Pick either way. You get the same page.
+Pick any of these. You get the same page.
 
-**The quick way:** File > New > **Advanced**, then pick **Rocket_Team_ED_A4_Landscape** or **Rocket_Team_ED_A4_Portrait**. This also sets millimetres, the ISO standard and the projection angle, so everyone's drawings match.
+**From an open part:** File > **Make Drawing from Part**, then pick **Rocket_Team_ED_A4_Landscape** or **Rocket_Team_ED_A4_Portrait**. This also sets millimetres, the ISO standard and the projection angle, so everyone's drawings match.
+
+**Without a part:** File > New > **Advanced**, then pick one of the same two pages. It sets the same things.
 
 **From the sheet size list (A0, A1 and so on):** File > New > **Drawing**, untick **Only show standard formats**, and pick one of the two pages. This brings in only the page. The units and the projection angle come from your own SolidWorks, so check that the bottom-right corner says **MMGS**, and that the projection (right-click the sheet > **Properties**) is the one your team uses. The "mm" in the title block is just text and doesn't set the units.
 
 Then:
 
-1. Click **Browse**, choose your part, and place the views.
+1. Place the views. If you started without a part, click **Browse** and choose it first.
 2. Double-click the title block, type over whatever needs changing, and click the green tick.
 3. Save it as a normal drawing.
 
@@ -91,8 +93,9 @@ It doesn't work the other way round: a template saved in a newer version won't o
 | What you see | What to do |
 |---|---|
 | The Rocket Team pages aren't in the sheet size list | Untick **Only show standard formats**. If it's still missing, restart SolidWorks. If that doesn't help, go to Tools > Options > File Locations, choose **Sheet Formats**, and add the `sheetformat` folder from the table above. |
+| They aren't in the list under Make Drawing from Part | In Tools > Options > Default Templates, choose **Prompt user to select document template**. |
 | They aren't under File > New > Advanced | In Tools > Options > File Locations, choose **Document Templates** and add the `templates` folder from the table above. |
-| The sheet size list never appears | Your normal drawing template already has a page in it. In Tools > Options > Default Templates, set **Drawings** to `Drawing.drwdot` in the `templates` folder. Or use the quick way. |
+| The sheet size list never appears | Your normal drawing template already has a page in it. In Tools > Options > Default Templates, set **Drawings** to `Drawing.drwdot` in the `templates` folder. Or use one of the other ways to [make a drawing](#make-a-drawing). |
 | "The sheet format could not be located" when you add a sheet | Click **Browse** and pick the page you're using in `C:\ProgramData\RocketTeam`. |
 | Part Name or Date is empty | Place a view of a saved part first, then press Ctrl+Q. |
 | Double-clicking the title block does nothing | In the tree on the left, open Sheet1 > Sheet Format, right-click **Title Block Table**, and choose **Enter Title Block Data**. |
@@ -113,7 +116,7 @@ It doesn't work the other way round: a template saved in a newer version won't o
 
 ## Remove it
 
-Delete the files listed in [the table above](#what-it-puts-on-your-pc). Drawings you've already made keep working.
+Delete the files listed in [the table above](#what-it-puts-on-your-pc). Drawings you've already made keep working. If you don't want SolidWorks to ask for a template any more, go to Tools > Options > Default Templates and choose **Always use these default document templates**.
 
 ## What's in this folder
 
