@@ -109,6 +109,7 @@ It doesn't work the other way round: a template saved in a newer version won't o
 | What you see | What to do |
 |---|---|
 | The Rocket Team pages aren't in the sheet size list | Untick **Only show standard formats**. If it's still missing, restart SolidWorks. If that doesn't help, go to Tools > Options > File Locations, choose **Sheet Formats**, and add the `sheetformat` folder from the table above. |
+| You see big Part, Assembly and Drawing buttons instead of a list | Click **Advanced** in the bottom-left corner. The Rocket Team pages are listed there. |
 | They aren't in the list under Make Drawing from Part or Assembly | In Tools > Options > Default Templates, choose **Prompt user to select document template**. |
 | They aren't under File > New > Advanced | In Tools > Options > File Locations, choose **Document Templates** and add the `templates` folder from the table above. |
 | The sheet size list never appears | Your normal drawing template already has a page in it. In Tools > Options > Default Templates, set **Drawings** to `Drawing.drwdot` in the `templates` folder. Or use one of the other ways to [make a drawing](#make-a-drawing). |
