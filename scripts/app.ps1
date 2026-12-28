@@ -54,6 +54,7 @@ function Get-AppLayout([string]$Root) {
         return @{ Left = $left; Right = $right; Height = $top - $bottom }
     }
 
+    "teamemail=$($layout.TeamEmail)"
     "margin=$($layout.Margin.ToString($culture))"
     "blockwidth=$($layout.BlockWidth.ToString($culture))"
     $number = 0
@@ -113,7 +114,7 @@ function Install-App([string]$Root, $Copies, $Details, [switch]$Quiet) {
     $saved = Join-Path $appFolder 'details.txt'
     $known = @()
     if (Test-Path -LiteralPath $saved) { $known = @(Get-Content -LiteralPath $saved -Encoding UTF8) }
-    foreach ($key in 'name', 'phone', 'email', 'teamemail') {
+    foreach ($key in 'name', 'phone', 'email') {
         $value = (([string]$Details[$key]) -replace '[<>$|\x00-\x1F]', '' -replace '\s+', ' ').Trim()
         if ($value) { $known = @($known | Where-Object { $_ -notlike "$key=*" }) + "$key=$value" }
     }

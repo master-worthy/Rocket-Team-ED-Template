@@ -14,6 +14,10 @@
         @{ Name = 'A4_Portrait';  Width = 210; Height = 297 }
     )
 
+    # The team's own email. Everyone can choose it as the contact in the Rocket Team ED window.
+    # A change here doesn't need a rebuild, only an upload to GitHub.
+    TeamEmail = 'sample@iitbrt.com'
+
     Margin = 2.5        # from the edge of the page to the thick border
 
     # 'first angle', 'third angle', or 'same as SolidWorks' to copy it from this PC's normal drawings

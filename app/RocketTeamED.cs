@@ -4,12 +4,13 @@
 // The installer turns this file into RocketTeamED.exe on each PC, with the compiler that comes with Windows.
 // That compiler only knows C# 5, so newer language features don't work here.
 //
-// SolidWorks is called by name everywhere (dynamic). That way one program works with every SolidWorks version.
+// SolidWorks is called by name everywhere (see Com). That way one program works with every SolidWorks version.
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Dynamic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -20,6 +21,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
+using BindingFlags = System.Reflection.BindingFlags;
+using ParameterModifier = System.Reflection.ParameterModifier;
 
 namespace RocketTeam
 {
@@ -99,7 +102,6 @@ namespace RocketTeam
         public string Name          { get { return Get("name", ""); }          set { values["name"] = value; } }
         public string Phone         { get { return Get("phone", ""); }         set { values["phone"] = value; } }
         public string Email         { get { return Get("email", ""); }         set { values["email"] = value; } }
-        public string TeamEmail     { get { return Get("teamemail", ""); }     set { values["teamemail"] = value; } }
         public string NameChoice    { get { return Get("namechoice", "full"); }      set { values["namechoice"] = value; } }
         public string OtherName     { get { return Get("othername", ""); }     set { values["othername"] = value; } }
         public string ContactChoice { get { return Get("contactchoice", "phone"); }  set { values["contactchoice"] = value; } }
@@ -137,7 +139,7 @@ namespace RocketTeam
             List<string[]> contacts = new List<string[]>();
             if (Phone != "") contacts.Add(new string[] { "phone", Phone, "Phone" });
             if (Email != "") contacts.Add(new string[] { "email", Email, "Email" });
-            if (TeamEmail != "") contacts.Add(new string[] { "team", TeamEmail, "IITBRT Email" });
+            if (Layout.TeamEmail != "") contacts.Add(new string[] { "team", Layout.TeamEmail, "IITBRT Email" });
             contacts.Add(new string[] { "none", "-", "Leave it out" });
             return contacts;
         }
@@ -214,6 +216,7 @@ namespace RocketTeam
         public static readonly double Margin, BlockWidth;
         public static readonly int AskForTemplate;      // the number SolidWorks uses for its "always use these default templates" setting
         public static readonly string Repository;
+        public static readonly string TeamEmail;        // the same for everyone
 
         static Layout()
         {
@@ -222,6 +225,7 @@ namespace RocketTeam
             BlockWidth = Number(values, "blockwidth", 160);
             AskForTemplate = (int)Number(values, "askfortemplate", 0);
             Repository = values.ContainsKey("repository") ? values["repository"] : "";
+            TeamEmail = values.ContainsKey("teamemail") ? values["teamemail"].Trim() : "";
             foreach (string key in values.Keys.Where(key => key.StartsWith("box")).OrderBy(key => key)) Boxes.Add(Parse(values[key]));
             PartName = values.ContainsKey("partname") ? Parse(values["partname"]) : null;
         }
@@ -241,6 +245,57 @@ namespace RocketTeam
         }
     }
 
+    // Something inside SolidWorks. C# can call such objects by itself (dynamic), but it first asks for a description
+    // that SolidWorks doesn't always have, and fails with "Element not found". This only uses the names.
+    class Com : DynamicObject
+    {
+        readonly object target;
+        const BindingFlags Ask = BindingFlags.InvokeMethod | BindingFlags.GetProperty;    // the way Visual Basic does it
+        Com(object target) { this.target = target; }
+
+        public static object Wrap(object value)
+        {
+            object[] many = value as object[];
+            if (many != null) return many.Select(one => Wrap(one)).ToArray();
+            return value == null || value is Com || value is string || value is ValueType || value is Array ? value : new Com(value);
+        }
+
+        object Call(string name, BindingFlags how, object[] values, params ParameterModifier[] changes)
+        {
+            for (int i = 0; i < values.Length; i++) if (values[i] is Com) values[i] = ((Com)values[i]).target;
+            if (!Marshal.IsComObject(target)) how |= BindingFlags.Public | BindingFlags.Instance;
+            return Wrap(target.GetType().InvokeMember(name, how, null, target, values, changes.Length == 0 ? null : changes, CultureInfo.InvariantCulture, null));
+        }
+
+        public override bool TryInvokeMember(InvokeMemberBinder binder, object[] values, out object result)
+        {
+            result = Call(binder.Name, Ask, values);
+            return true;
+        }
+
+        public override bool TryGetMember(GetMemberBinder binder, out object result)
+        {
+            result = Call(binder.Name, Ask, new object[0]);
+            return true;
+        }
+
+        public override bool TrySetMember(SetMemberBinder binder, object value)
+        {
+            Call(binder.Name, BindingFlags.SetProperty, new object[] { value });
+            return true;
+        }
+
+        // The title of the panel that is open on the left in SolidWorks, or nothing
+        public string OpenPanel()
+        {
+            object[] values = { 0, "", false };
+            ParameterModifier all = new ParameterModifier(3);
+            all[0] = all[1] = all[2] = true;        // SolidWorks fills these in
+            Call("GetRunningCommandInfo", BindingFlags.InvokeMethod, values, all);
+            return values[1] as string;
+        }
+    }
+
     // The Rocket Team title block on the sheet that is open in SolidWorks right now
     class TitleBlock
     {
@@ -257,7 +312,7 @@ namespace RocketTeam
         // Returns null when there is no Rocket Team drawing in front
         public static TitleBlock Current()
         {
-            dynamic solidWorks = RunningSolidWorks();
+            dynamic solidWorks = Com.Wrap(RunningSolidWorks());
             if (solidWorks == null) return null;
             dynamic document = solidWorks.ActiveDoc;
             if (document == null) return null;
@@ -321,14 +376,7 @@ namespace RocketTeam
         {
             try { if (!drawing.GetEditSheet()) return false; }
             catch (Exception) { }
-            try
-            {
-                int command = 0;
-                string panel = "";
-                bool active = false;
-                solidWorks.GetRunningCommandInfo(ref command, ref panel, ref active);
-                return String.IsNullOrEmpty(panel);
-            }
+            try { return String.IsNullOrEmpty(solidWorks.OpenPanel()); }
             catch (Exception) { return true; }
         }
 
@@ -406,7 +454,7 @@ namespace RocketTeam
         // Makes SolidWorks list the templates for File > Make Drawing from Part, or not. Returns how it was set before.
         public static string AskForTemplates(bool ask)
         {
-            dynamic solidWorks = RunningSolidWorks();
+            dynamic solidWorks = Com.Wrap(RunningSolidWorks());
             if (solidWorks == null || Layout.AskForTemplate == 0) return "";
             bool always = solidWorks.GetUserPreferenceToggle(Layout.AskForTemplate);
             solidWorks.SetUserPreferenceToggle(Layout.AskForTemplate, !ask);
@@ -536,9 +584,9 @@ namespace RocketTeam
             if (!SolidWorksInFront()) return;
             if (details.AskedBefore == "" && Layout.AskForTemplate != 0)
             {
-                details.AskedBefore = TitleBlock.AskForTemplates(true);     // stays empty while SolidWorks is still starting
-                if (details.AskedBefore == "") return;
-                details.Save();
+                // Stays empty while SolidWorks is still starting. If this goes wrong, the rest has to work anyway.
+                try { details.AskedBefore = TitleBlock.AskForTemplates(true); if (details.AskedBefore != "") details.Save(); }
+                catch (Exception problem) { Remember(problem); }
             }
             TitleBlock block = TitleBlock.Current();
             if (block != null)
@@ -883,11 +931,10 @@ namespace RocketTeam
     {
         public DetailsWindow(Details details) : base("Rocket Team ED: my details")
         {
-            TextBox name = Box(details.Name), phone = Box(details.Phone), email = Box(details.Email), team = Box(details.TeamEmail);
+            TextBox name = Box(details.Name), phone = Box(details.Phone), email = Box(details.Email);
             Add("Full name", name);
             Add("Phone", phone);
             Add("Email", email);
-            Add("IITBRT Email", team);
             Label note = new Label { Text = "Leave out what you don't want to use. This stays on your PC.", AutoSize = true, ForeColor = Quiet, Margin = new Padding(0, 10, 0, 0) };
             Rows.Controls.Add(note);
             Button save = Button("Save", true), cancel = Button("Cancel", false);
@@ -897,7 +944,6 @@ namespace RocketTeam
                 details.Name = Clean(name.Text);
                 details.Phone = Clean(phone.Text);
                 details.Email = Clean(email.Text);
-                details.TeamEmail = Clean(team.Text);
                 details.Save();
                 DialogResult = DialogResult.OK;
             };

@@ -2,7 +2,7 @@
 # and sets up the Rocket Team ED window, which puts a person's name and contact on each new drawing.
 #
 # online.ps1 and Install.bat run this. Options, for a command line:
-#   .\Install.bat -Name "Asha Rao" -Phone 9876543210 -Email asha@example.com -TeamEmail asha@team.example
+#   .\Install.bat -Name "Asha Rao" -Phone 9876543210 -Email asha@example.com
 #   .\Install.bat -NoQuestions      doesn't open a window at the end
 #   .\Install.bat -PagesOnly        installs the pages without the Rocket Team ED window
 #   .\Install.bat -SheetFormatFolder "D:\My formats"      if SolidWorks keeps its sheet formats somewhere unusual
@@ -11,7 +11,6 @@ param(
     [string]$Name,
     [Alias('Contact')][string]$Phone,
     [string]$Email,
-    [string]$TeamEmail,
     [string]$SheetFormatFolder,
     [switch]$NoQuestions,
     [switch]$PagesOnly
@@ -153,7 +152,7 @@ try {
     $window = $false
     if (-not $PagesOnly) {
         try {
-            Install-App -Root $root -Copies $copies -Details @{ name = $Name; phone = $Phone; email = $Email; teamemail = $TeamEmail } -Quiet:$NoQuestions
+            Install-App -Root $root -Copies $copies -Details @{ name = $Name; phone = $Phone; email = $Email } -Quiet:$NoQuestions
             $window = $true
         }
         catch {
