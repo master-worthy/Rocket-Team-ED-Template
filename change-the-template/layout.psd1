@@ -32,13 +32,13 @@
 
     # Thin lines: from X, Y to X, Y
     Lines = @(
-        '  0, 45,  160, 45'     # across, above Part Name
-        '  0, 30,  160, 30'     # across, under Part Name
+        '  0, 45,  160, 45'     # across, above Title
+        '  0, 30,  160, 30'     # across, under Title
         '  0, 20,  160, 20'     # across, under Unit, Material and Date
         '  0, 10,  125, 10'     # across, under Revision and Standard
 
         '  0,  0,    0, 45'     # up, left edge of the title block
-        ' 40, 30,   40, 45'     # up, after the words Part Name
+        ' 40, 30,   40, 45'     # up, after the word Title
         ' 15, 20,   15, 30'     # up, after the word Unit
         ' 30,  0,   30, 30'     # up, after mm, Revision and Drawn By
         ' 55, 10,   55, 30'     # up, after Material and the revision
@@ -51,7 +51,7 @@
 
     # Headings that never change. X, Y is the top-left corner of the text.
     Headings = @(
-        @{ Text = 'Part Name'; X =   1.3; Y = 41.7; Size = 24 }
+        @{ Text = 'Title';     X =   1.3; Y = 41.7; Size = 24 }
         @{ Text = 'Unit';      X =   2.0; Y = 28.4; Size = 18 }
         @{ Text = 'Material';  X =  32.0; Y = 28.4; Size = 18 }
         @{ Text = 'Date';      X = 111.2; Y = 28.1; Size = 18 }
@@ -74,8 +74,8 @@
 
     # Text SolidWorks fills in by itself. Here X is the middle of the text.
     Automatic = @(
-        @{ Text = '$PRPSHEET:"SW-File Name(File Name)"';   X =  97.7; Y = 40.5; Size = 22 }     # Part Name
-        @{ Text = '$PRPSHEET:"SW-Short Date(Short Date)"'; X = 143.0; Y = 27.0; Size = 16 }     # Date
+        @{ Text = '$PRPSHEET:"SW-File Name(File Name)"'; X =  97.7; Y = 40.5; Size = 22 }     # Title: the file name of the part or assembly
+        @{ Text = '$PRP:"SW-Short Date(Short Date)"';    X = 143.0; Y = 27.0; Size = 16 }     # Date
     )
 
     # logo.png is centred in this area. It is scaled to fit and never stretched.

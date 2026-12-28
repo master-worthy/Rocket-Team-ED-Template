@@ -164,7 +164,7 @@ try {
     Write-Host ''
     Write-Host '  Done.' -ForegroundColor Green
     Write-Host ''
-    Write-Host '  In SolidWorks, open your part, choose File > Make Drawing from Part, and pick one of these:'
+    Write-Host '  In SolidWorks, open a part or assembly, choose File > Make Drawing from Part (or Assembly), and pick one:'
     foreach ($page in $pages) { Write-Host "    $page" }
     Write-Host ''
     if ($window) {

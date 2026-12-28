@@ -108,7 +108,6 @@ namespace RocketTeam
         public string NameChoice    { get { return Get("namechoice", "full"); }      set { values["namechoice"] = value; } }
         public string OtherName     { get { return Get("othername", ""); }     set { values["othername"] = value; } }
         public string ContactChoice { get { return Get("contactchoice", "phone"); }  set { values["contactchoice"] = value; } }
-        public bool   Ask           { get { return Get("ask", "yes") == "yes"; }     set { values["ask"] = value ? "yes" : "no"; } }
         public string LastCheck     { get { return Get("lastcheck", ""); }     set { values["lastcheck"] = value; } }
         // Whether SolidWorks already asked for a template before this program made it do that
         public string AskedBefore   { get { return Get("solidworksasked", ""); }     set { values["solidworksasked"] = value; } }
@@ -304,7 +303,6 @@ namespace RocketTeam
         readonly List<Field> fields = new List<Field>();
 
         public string Title, Key, PartName = "";
-        public bool Saved;
 
         TitleBlock() { }
 
@@ -331,7 +329,6 @@ namespace RocketTeam
             TitleBlock block = new TitleBlock();
             block.solidWorks = solidWorks;
             block.drawing = document;
-            block.Saved = path != "";
             block.Title = document.GetTitle();
             block.Key = block.Title + "|" + sheet.GetName();
             double left = page[5] * 1000 - Layout.Margin - Layout.BlockWidth;
@@ -655,10 +652,10 @@ namespace RocketTeam
             if (block != null)
             {
                 if (waitingFor == block.Key) { if (block.Idle()) FillIn(block); }
-                else if (block.Untouched && !block.Saved && !asked.Contains(block.Key))
+                else if (block.Untouched && !asked.Contains(block.Key))
                 {
                     asked.Add(block.Key);
-                    if (details.Ask || details.Name == "") Show(); else Wait(block);
+                    Show();
                 }
                 else FitChanges(block);
             }
@@ -887,7 +884,6 @@ namespace RocketTeam
         readonly FlowLayoutPanel names = Column(), contacts = Column();
         readonly TextBox other = new TextBox { Width = Letters(24), Margin = new Padding(4, 0, 0, 0) };
         readonly RadioButton otherChoice = new RadioButton { Text = "Something else:", AutoSize = true, Tag = "other", Margin = new Padding(0, 3, 0, 0) };
-        readonly CheckBox ask = new CheckBox { Text = "Ask me for every new drawing", AutoSize = true, Margin = new Padding(0, 14, 0, 0) };
         readonly Label message = new Label { AutoSize = true, Margin = new Padding(0, 8, 0, 0), Visible = false };
 
         public event EventHandler Chosen, WantsDetails, WantsUpdate, WantsRemoval;
@@ -900,7 +896,6 @@ namespace RocketTeam
             close.Click += delegate { Hide(); };
             other.TextChanged += delegate { if (other.Text != "") otherChoice.Checked = true; };
             otherChoice.CheckedChanged += delegate { if (otherChoice.Checked) foreach (RadioButton choice in names.Controls.OfType<RadioButton>()) choice.Checked = false; };
-            new ToolTip().SetToolTip(ask, "Without the tick, new drawings get this name and contact by themselves.");
 
             Label first = Heading("Name");
             first.Margin = new Padding(0, 0, 0, 4);
@@ -909,7 +904,6 @@ namespace RocketTeam
             Rows.Controls.Add(Line(otherChoice, other));
             Rows.Controls.Add(Heading("Contact"));
             Rows.Controls.Add(contacts);
-            Rows.Controls.Add(ask);
             Rows.Controls.Add(message);
             FlowLayoutPanel buttons = Line(put, close);
             buttons.Margin = new Padding(0, 14, 0, 0);
@@ -953,7 +947,6 @@ namespace RocketTeam
             foreach (string[] contact in details.Contacts())
                 contacts.Controls.Add(new RadioButton { Text = contact[0] == "none" ? contact[2] : contact[1] + "   (" + contact[2] + ")", Tag = contact[0], AutoSize = true, UseMnemonic = false, Checked = contact[0] == details.ContactChoice });
             if (!contacts.Controls.OfType<RadioButton>().Any(choice => choice.Checked)) ((RadioButton)contacts.Controls[0]).Checked = true;
-            ask.Checked = details.Ask;
         }
 
         void Keep()
@@ -962,7 +955,6 @@ namespace RocketTeam
             RadioButton name = names.Controls.OfType<RadioButton>().FirstOrDefault(choice => choice.Checked);
             details.NameChoice = otherChoice.Checked && details.OtherName != "" ? "other" : name != null ? (string)name.Tag : "full";
             details.ContactChoice = (string)contacts.Controls.OfType<RadioButton>().First(choice => choice.Checked).Tag;
-            details.Ask = ask.Checked;
             details.Save();
         }
 

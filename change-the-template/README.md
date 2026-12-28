@@ -56,7 +56,7 @@ If something goes wrong, the window says why and puts the old files back. A fail
 
 - Everything is in millimetres, measured from the **bottom-left corner of the title block**. X goes right and Y goes up.
 - A line goes from one point to another: `' 40, 30,   40, 45'` runs from X 40, Y 30 up to X 40, Y 45.
-- Text is placed by its **top-left corner**. The Part Name and Date values are different: they're centred, so their X is the middle.
+- Text is placed by its **top-left corner**. The Title and Date values are different: they're centred, so their X is the middle.
 - `Size` is the text size in points, as in Word.
 - The title block always sits in the bottom-right corner of the border, whatever the page size. A change to it shows up on every page.
 
@@ -175,7 +175,7 @@ Do this on your own PC before anyone else gets the new version.
 
 1. Run `Install.bat` in the main folder.
 2. Start a landscape drawing with File > New > Advanced, and a portrait one from the sheet size list. Both should show your change.
-3. Place a part. Part Name and Date should fill in.
+3. Place a part or an assembly. Title and Date should fill in.
 4. Double-click the title block. Every box should let you type, including new ones.
 5. Type the longest text you expect in each box and check that it fits.
 6. Right-click the sheet tab at the bottom and choose **Add Sheet**. The second sheet should have the page too.
