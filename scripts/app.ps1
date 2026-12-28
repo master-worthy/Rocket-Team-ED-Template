@@ -126,5 +126,18 @@ function Install-App([string]$Root, $Copies, $Details, [switch]$Quiet) {
     # Starts in its own folder, so that it doesn't keep the downloaded one in use
     $hasName = @($known | Where-Object { $_ -match '^name=.' }).Count -gt 0
     $how = if ($hasName -or $Quiet) { '/background' } else { '/details' }
+
+    # In an administrator window this would start as administrator too, and then Windows keeps it away from SolidWorks.
+    # Explorer starts it the normal way.
+    $me = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+    if ($me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        $place = if ($how -eq '/background') { 'Startup' } else { 'Programs' }
+        $link = Join-Path ([Environment]::GetFolderPath($place)) 'Rocket Team ED.lnk'
+        try { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList """$link""" } catch { Write-Verbose $_.Exception.Message }
+        foreach ($try in 1..20) {
+            Start-Sleep -Milliseconds 250
+            if (Get-App) { return }
+        }
+    }
     Start-Process -FilePath $appProgram -ArgumentList $how -WorkingDirectory $appFolder
 }

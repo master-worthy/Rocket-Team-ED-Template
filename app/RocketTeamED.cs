@@ -307,25 +307,33 @@ namespace RocketTeam
 
         TitleBlock() { }
 
+        // Why there is no Rocket Team drawing in front, for the message in the window
+        public static string Problem = "";
+        static TitleBlock Nothing(string problem) { Problem = problem; return null; }
+
         // Returns null when there is no Rocket Team drawing in front
         public static TitleBlock Current()
         {
+            const string OtherPage = "This drawing isn't on a Rocket Team A4 page.\nMake a new one, or change the page under sheet Properties.";
             dynamic solidWorks = Com.Wrap(RunningSolidWorks());
-            if (solidWorks == null) return null;
+            if (solidWorks == null)
+                return Nothing(Process.GetProcessesByName("SLDWORKS").Length == 0 ? "SolidWorks isn't open."
+                    : "Windows keeps this window away from SolidWorks, because one of the two runs as administrator.\nRestart the PC, then open SolidWorks normally.");
             dynamic document = solidWorks.ActiveDoc;
-            if (document == null) return null;
+            if (document == null) return Nothing("There is no drawing open in SolidWorks.");
             string path = document.GetPathName() ?? "";
-            if (path != "" && !path.EndsWith(".slddrw", StringComparison.OrdinalIgnoreCase)) return null;
+            if (path.EndsWith(".drwdot", StringComparison.OrdinalIgnoreCase)) return Nothing("This is the template file itself.\nIn SolidWorks, use File > Make Drawing from Part.");
+            if (path != "" && !path.EndsWith(".slddrw", StringComparison.OrdinalIgnoreCase)) return Nothing("Click on the drawing in SolidWorks first. A part or assembly is in front now.");
 
             dynamic sheet;
             try { sheet = document.GetCurrentSheet(); }
-            catch (Exception) { return null; }                  // a part or an assembly
-            if (sheet == null) return null;
+            catch (Exception) { return Nothing("Click on the drawing in SolidWorks first. A part or assembly is in front now."); }
+            if (sheet == null) return Nothing("There is no drawing open in SolidWorks.");
             dynamic table = sheet.TitleBlock;
-            if (table == null) return null;
-            object[] notes = table.GetNotes() as object[];
+            object[] notes = table == null ? null : table.GetNotes() as object[];
+            if (notes == null) return Nothing(OtherPage);
             double[] page = sheet.GetProperties2() as double[];
-            if (notes == null || page == null) return null;
+            if (page == null) return Nothing(OtherPage);
 
             TitleBlock block = new TitleBlock();
             block.solidWorks = solidWorks;
@@ -341,7 +349,7 @@ namespace RocketTeam
                     ?? Layout.Boxes.FirstOrDefault(candidate => candidate.Text == text && text != "");
                 if (box != null) block.fields.Add(new Field { Box = box, Note = note, Text = text });
             }
-            if (block.Text(Layout.NameText) == null || block.Text(Layout.ContactText) == null) return null;    // somebody else's title block
+            if (block.Text(Layout.NameText) == null || block.Text(Layout.ContactText) == null) return Nothing(OtherPage);
 
             try
             {
@@ -542,13 +550,21 @@ namespace RocketTeam
             {
                 table.EnumRunning(out all);
                 IMoniker[] one = new IMoniker[1];
+                object empty = null;
                 while (all.Next(1, one, IntPtr.Zero) == 0)
                 {
                     string name;
                     object found;
                     one[0].GetDisplayName(context, null, out name);
-                    if (name != null && name.StartsWith("SolidWorks_PID_", StringComparison.OrdinalIgnoreCase) && table.GetObject(one[0], out found) == 0) return found;
+                    if (name != null && name.StartsWith("SolidWorks_PID_", StringComparison.OrdinalIgnoreCase) && table.GetObject(one[0], out found) == 0)
+                    {
+                        // Sometimes a second one still runs unseen. Take the one that has something open.
+                        try { if (((dynamic)Com.Wrap(found)).ActiveDoc != null) return found; }
+                        catch (Exception) { return found; }
+                        empty = found;
+                    }
                 }
+                if (empty != null) return empty;
             }
             for (int number = 33; number <= 70; number++)       // 33 is 2025, 34 is 2026, and so on
                 try { return Marshal.GetActiveObject("SldWorks.Application." + number); }
@@ -603,7 +619,7 @@ namespace RocketTeam
             timer.Interval = 1000;
             timer.Tick += delegate { Tick(); };
             timer.Start();
-            if (wish != "background") window.BeginInvoke((MethodInvoker)delegate { if (wish == "details") EditDetails(); else Show(); });
+            if (wish != "background") window.BeginInvoke((MethodInvoker)delegate { if (wish == "details" || details.Name == "") EditDetails(); else Show(); });
         }
 
         static Icon LoadIcon(Size size)
@@ -737,7 +753,7 @@ namespace RocketTeam
             try
             {
                 TitleBlock block = TitleBlock.Current();
-                if (block == null) { window.Say("Open a Rocket Team drawing in SolidWorks first.", true); return; }
+                if (block == null) { window.Say(TitleBlock.Problem, true); return; }
                 asked.Add(block.Key);
                 if (block.Idle()) { Write(block, details.ChosenName(), details.ChosenContact()); waitingFor = null; }
                 else Wait(block);       // goes in as soon as the open command is finished

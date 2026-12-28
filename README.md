@@ -12,7 +12,7 @@ The team's engineering drawing (ED) pages for SolidWorks, with the border, title
 
 You need Windows, and SolidWorks 2025 or newer that has been opened at least once.
 
-1. **Open PowerShell.** Press the Windows key, type `powershell`, and press Enter.
+1. **Open PowerShell.** Press the Windows key, type `powershell`, and press Enter. Don't use "Run as administrator".
 2. **Paste this line and press Enter.** It gets the newest version from GitHub and installs it.
 
     ```
@@ -120,6 +120,7 @@ It doesn't work the other way round: a template saved in a newer version won't o
 | Dimensions are in inches | Click the units in the bottom-right corner of SolidWorks and choose **MMGS**. |
 | The border is cut off when you print | Most printers can't print right up to the edge of the paper. In **File > Page Setup**, choose **Scale to fit**. |
 | The Rocket Team ED window doesn't come up for a new drawing | Open **Rocket Team ED** from the Start menu. It only pops up by itself while the title block still says "Your Name" or "Phone No.". Also check that SolidWorks isn't running as administrator. |
+| "Windows keeps this window away from SolidWorks" | Restart the PC, then open SolidWorks normally, not as administrator. |
 | "SolidWorks didn't take it" | Finish or cancel the command that's open in SolidWorks, then try again. |
 | "The Rocket Team ED window could not be set up" | The pages are installed and work. Type your name in each drawing, or try [installing](#install) again. |
 | "Skipping SolidWorks 2025: this template needs SolidWorks 2026 or newer" | Someone saved the template in a newer version. Ask whoever looks after it to rebuild it in the older one. |
