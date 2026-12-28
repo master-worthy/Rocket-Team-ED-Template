@@ -65,6 +65,7 @@ namespace RocketTeam
         public static readonly string Online  = Path.Combine(folder, "online.ps1");     // gets the newest version
         public static readonly string Icon    = Path.Combine(folder, "app.ico");
         public static readonly string Wish    = Path.Combine(folder, "wish.txt");
+        public static readonly string Measured = Path.Combine(folder, "last-drawing.txt");
         public static readonly string Errors  = Path.Combine(folder, "last-error.txt");
 
         public static Dictionary<string, string> Read(string path)
@@ -161,7 +162,7 @@ namespace RocketTeam
     class Box
     {
         public string Text;             // what a new drawing starts with
-        public double X, Y, Room, Height;
+        public double X, Y, Room, Height, Middle;    // Middle: halfway up the box
         public int Size;
 
         // Century Gothic letter widths for the characters 32 to 126, in thousandths of the text size
@@ -183,15 +184,15 @@ namespace RocketTeam
             return size;
         }
 
-        static double Tall(int size, int lines) { return size * Point * (1 + LineStep * (lines - 1)); }
+        public double Tall(int size, int lines) { return size * Point * (1 + LineStep * (lines - 1)); }
 
         // Where the top of the text goes, so that it stays in the middle of the box
         public double TopFor(int size, int lines) { return Y - Tall(Size, 1) / 2 + Tall(size, lines) / 2; }
 
-        // Puts a long text on two lines if that keeps it larger. An email breaks before the @, anything else at a space.
+        // Text stays on one line. Only if it would get too small to read it goes on two. An email breaks before the @, anything else at a space.
         public string Arrange(string text)
         {
-            if (SizeFor(text) >= Size * 0.7) return text;
+            if (SizeFor(text) >= 6) return text;
             string best = text;
             for (int i = 1; i < text.Length; i++)
             {
@@ -234,12 +235,12 @@ namespace RocketTeam
             return values.ContainsKey(key) && Double.TryParse(values[key], NumberStyles.Float, CultureInfo.InvariantCulture, out number) ? number : otherwise;
         }
 
-        // X|Y|Size|Room|Height|Text
+        // X|Y|Size|Room|Height|Middle|Text
         static Box Parse(string line)
         {
-            string[] parts = line.Split(new char[] { '|' }, 6);
+            string[] parts = line.Split(new char[] { '|' }, 7);
             Func<int, double> number = index => Double.Parse(parts[index], CultureInfo.InvariantCulture);
-            return new Box { X = number(0), Y = number(1), Size = (int)number(2), Room = number(3), Height = number(4), Text = parts[5] };
+            return new Box { X = number(0), Y = number(1), Size = (int)number(2), Room = number(3), Height = number(4), Middle = number(5), Text = parts[6] };
         }
     }
 
@@ -336,12 +337,9 @@ namespace RocketTeam
             double left = page[5] * 1000 - Layout.Margin - Layout.BlockWidth;
             foreach (dynamic note in notes)
             {
-                double[] at = note.GetAnnotation().GetPosition() as double[];
                 string text = Box.Flat(note.GetText());
-                Box box = Layout.Boxes.FirstOrDefault(candidate => candidate.Text == text && text != "");
-                if (at != null)
-                    box = Layout.Boxes.FirstOrDefault(candidate => Math.Abs(at[0] * 1000 - left - candidate.X) < 1.5
-                        && Math.Abs(at[1] * 1000 - Layout.Margin - candidate.Y) < 5) ?? box;
+                Box box = At(note.GetAnnotation().GetPosition() as double[], left) ?? At(Extent(note), left)
+                    ?? Layout.Boxes.FirstOrDefault(candidate => candidate.Text == text && text != "");
                 if (box != null) block.fields.Add(new Field { Box = box, Note = note, Text = text });
             }
             if (block.Text(Layout.NameText) == null || block.Text(Layout.ContactText) == null) return null;    // somebody else's title block
@@ -353,6 +351,21 @@ namespace RocketTeam
             }
             catch (Exception) { }                               // no view yet
             return block;
+        }
+
+        // The box that starts at this place. The left side decides, because the height changes with the text size.
+        static Box At(double[] at, double left)
+        {
+            if (at == null) return null;
+            return Layout.Boxes.Where(box => Math.Abs(at[0] * 1000 - left - box.X) < 1.5)
+                .OrderBy(box => Math.Abs(at[1] * 1000 - Layout.Margin - box.Y)).FirstOrDefault();
+        }
+
+        // How much room a text really takes, as SolidWorks measures it: left, bottom, 0, right, top, 0, in metres
+        static double[] Extent(dynamic note)
+        {
+            try { double[] extent = note.GetExtent() as double[]; return extent != null && extent.Length >= 6 ? extent : null; }
+            catch (Exception) { return null; }
         }
 
         public IEnumerable<KeyValuePair<string, string>> Texts()
@@ -400,25 +413,58 @@ namespace RocketTeam
                     Fit(field.Note, field.Box, lines);
                 }
                 FitPartName();
+                if (name != null) PutDate();
+                WriteDown();
             }
             finally { drawing.EditSheet(); }
             drawing.GraphicsRedraw2();
         }
 
-        // The note that shows the part name. SolidWorks fills in its text by itself.
-        dynamic PartNameNote()
+        // A note that SolidWorks fills in by itself
+        dynamic AutomaticNote(string property)
         {
-            object[] notes = Layout.PartName == null ? null : drawing.GetFirstView().GetNotes() as object[];
+            object[] notes = drawing.GetFirstView().GetNotes() as object[];
             if (notes != null)
-                foreach (dynamic note in notes) if ((note.PropertyLinkedText ?? "").Contains("SW-File Name")) return note;
+                foreach (dynamic note in notes) if ((note.PropertyLinkedText ?? "").Contains(property)) return note;
             return null;
         }
+
+        dynamic PartNameNote() { return Layout.PartName == null ? null : AutomaticNote("SW-File Name"); }
+
+        // SolidWorks leaves the date empty in some drawings, and otherwise changes it every day. This puts in the day the
+        // name goes in, once. After that the note isn't automatic any more, so it is never found again.
+        void PutDate()
+        {
+            dynamic note = AutomaticNote("SW-Short Date");
+            if (note == null) return;
+            string today = DateTime.Today.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
+            note.PropertyLinkedText = today;
+            if ((note.GetText() ?? "").Trim() != today) note.SetText(today);
+        }
+
+        // Keeps the measurements of the last drawing in a file, without the texts. Handy when something looks off.
+        void WriteDown()
+        {
+            try
+            {
+                File.WriteAllLines(Files.Measured, fields.Select(field =>
+                {
+                    double[] at = field.Note.GetAnnotation().GetPosition() as double[], extent = Extent(field.Note);
+                    return (string)(field.Box.Text + ": size " + field.Note.GetAnnotation().GetTextFormat(0).CharHeightInPts + ", letters " + field.Text.Length
+                        + ", at " + (at == null ? "?" : String.Join(" ", at.Select(Millimetres).ToArray()))
+                        + ", takes " + (extent == null ? "?" : String.Join(" ", extent.Select(Millimetres).ToArray())));
+                }).ToArray());
+            }
+            catch (Exception) { }
+        }
+
+        static string Millimetres(double metres) { return (metres * 1000).ToString("0.00", CultureInfo.InvariantCulture); }
 
         public bool PartNameFits()
         {
             if (Layout.PartName == null || Layout.PartName.SizeFor(PartName) == Layout.PartName.Size) return true;
             dynamic note = PartNameNote();
-            return note != null && (int)note.GetAnnotation().GetTextFormat(0).CharHeightInPts == Layout.PartName.SizeFor(PartNameIn(note));
+            return note != null && (int)note.GetAnnotation().GetTextFormat(0).CharHeightInPts <= Layout.PartName.SizeFor(PartNameIn(note));
         }
 
         string PartNameIn(dynamic note)
@@ -434,7 +480,7 @@ namespace RocketTeam
         }
 
         // Changes the text size and keeps the text vertically centred in its box
-        static void Fit(dynamic note, Box box, string text)
+        void Fit(dynamic note, Box box, string text)
         {
             dynamic annotation = note.GetAnnotation();
             dynamic format = annotation.GetTextFormat(0);
@@ -446,7 +492,26 @@ namespace RocketTeam
             }
             double[] at = annotation.GetPosition() as double[];
             double top = (Layout.Margin + box.TopFor(size, text.Split('\n').Length)) / 1000;
-            if (at != null && Math.Abs(at[1] - top) > 0.00001) annotation.SetPosition2(at[0], top, at[2]);
+            if (at == null) return;
+            if (Math.Abs(at[1] - top) > 0.00001) annotation.SetPosition2(at[0], top, at[2]);
+            int lines = text.Split('\n').Length;
+            if (size == box.Size && lines == 1) return;
+
+            // That was calculated. Now correct it with what SolidWorks measures, unless that makes no sense.
+            drawing.GraphicsRedraw2();
+            double[] extent = Extent(note);
+            if (extent == null) return;
+            double wide = (extent[3] - extent[0]) * 1000, high = (extent[4] - extent[1]) * 1000, expected = box.Tall(size, lines);
+            if (high < 0.6 * expected || high > 1.6 * expected) return;
+            if (wide > box.Room + 0.3 && size > 5)
+            {
+                format.CharHeightInPts = Math.Max(5, (int)(size * box.Room / wide));
+                annotation.SetTextFormat(0, false, format);
+                drawing.GraphicsRedraw2();
+                extent = Extent(note) ?? extent;
+            }
+            double off = Layout.Margin / 1000 + box.Middle / 1000 - (extent[1] + extent[4]) / 2;
+            if (Math.Abs(off) > 0.0001 && Math.Abs(off) < 0.005) annotation.SetPosition2(at[0], top + off, at[2]);
         }
 
         // Makes SolidWorks list the templates for File > Make Drawing from Part, or not. Returns how it was set before.

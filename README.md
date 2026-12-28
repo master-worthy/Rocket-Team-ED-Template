@@ -73,7 +73,7 @@ Then:
 3. Double-click the title block, type over whatever else needs changing, and click the green tick.
 4. Save it as a normal drawing.
 
-**Part Name** and **Date** fill in by themselves once a part is on the page. Part Name is the part's file name.
+**Part Name** fills in by itself once a part is on the page. It is the part's file name. **Date** gets the day you put your name in, and stays that way.
 
 **Check the material and revision every time.** Every new drawing starts with "Aluminum 6061- T6" and "v1", even if your part is something else.
 
@@ -88,7 +88,7 @@ The Rocket Team ED window offers your full name, first name or initials, and you
 - **To get the same name and contact every time:** untick **Ask me for every new drawing**.
 - **To type something else in the drawing itself:** double-click the title block, as with any other box.
 
-Text that's too long gets smaller by itself, and larger again when you shorten it. A long email or name goes on two lines. This also works for the material and the part name, a few seconds after you change them.
+Text that's too long gets smaller by itself, and larger again when you shorten it. A very long one goes on two lines. This also works for the material and the part name, a few seconds after you change them.
 
 ## Update
 
@@ -114,7 +114,8 @@ It doesn't work the other way round: a template saved in a newer version won't o
 | They aren't under File > New > Advanced | In Tools > Options > File Locations, choose **Document Templates** and add the `templates` folder from the table above. |
 | The sheet size list never appears | Your normal drawing template already has a page in it. In Tools > Options > Default Templates, set **Drawings** to `Drawing.drwdot` in the `templates` folder. Or use one of the other ways to [make a drawing](#make-a-drawing). |
 | "The sheet format could not be located" when you add a sheet | Click **Browse** and pick the page you're using in `C:\ProgramData\RocketTeam`. |
-| Part Name or Date is empty | Place a view of a saved part first, then press Ctrl+Q. |
+| Part Name is empty | Place a view of a saved part first, then press Ctrl+Q. |
+| Date is empty | Put your name in with the Rocket Team ED window. The date goes in together with it. |
 | Double-clicking the title block does nothing | In the tree on the left, open Sheet1 > Sheet Format, right-click **Title Block Table**, and choose **Enter Title Block Data**. |
 | Dimensions are in inches | Click the units in the bottom-right corner of SolidWorks and choose **MMGS**. |
 | The border is cut off when you print | Most printers can't print right up to the edge of the paper. In **File > Page Setup**, choose **Scale to fit**. |

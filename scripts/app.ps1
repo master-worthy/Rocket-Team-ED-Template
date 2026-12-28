@@ -51,7 +51,7 @@ function Get-AppLayout([string]$Root) {
                 if ($y1 -ge $Y) { $top = [math]::Min($top, $y1) } else { $bottom = [math]::Max($bottom, $y1) }
             }
         }
-        return @{ Left = $left; Right = $right; Height = $top - $bottom }
+        return @{ Left = $left; Right = $right; Height = $top - $bottom; Middle = ($top + $bottom) / 2 }
     }
 
     "teamemail=$($layout.TeamEmail)"
@@ -61,12 +61,12 @@ function Get-AppLayout([string]$Root) {
     foreach ($box in $layout.Boxes) {
         $number++
         $room = Get-Room $box.X $box.Y
-        [string]::Format($culture, 'box{0:00}={1}|{2}|{3}|{4:0.##}|{5}|{6}', $number, $box.X, $box.Y, $box.Size, ($room.Right - $box.X - 0.6), $room.Height, $box.Text)
+        [string]::Format($culture, 'box{0:00}={1}|{2}|{3}|{4:0.##}|{5}|{6}|{7}', $number, $box.X, $box.Y, $box.Size, ($room.Right - $box.X - 0.6), $room.Height, $room.Middle, $box.Text)
     }
     foreach ($box in $layout.Automatic) {
         if ($box.Text -notlike '*SW-File Name*') { continue }
         $room = Get-Room $box.X $box.Y      # this text is centred, so it can use the box on both sides
-        [string]::Format($culture, 'partname={0}|{1}|{2}|{3:0.##}|{4}|part name', $box.X, $box.Y, $box.Size, (2 * [math]::Min($room.Right - $box.X, $box.X - $room.Left) - 2), $room.Height)
+        [string]::Format($culture, 'partname={0}|{1}|{2}|{3:0.##}|{4}|{5}|part name', $box.X, $box.Y, $box.Size, (2 * [math]::Min($room.Right - $box.X, $box.X - $room.Left) - 2), $room.Height, $room.Middle)
     }
 }
 
