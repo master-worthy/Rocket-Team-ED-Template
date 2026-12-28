@@ -114,7 +114,7 @@ function Install-App([string]$Root, $Copies, $Details, [switch]$Quiet) {
     $saved = Join-Path $appFolder 'details.txt'
     $known = @()
     if (Test-Path -LiteralPath $saved) { $known = @(Get-Content -LiteralPath $saved -Encoding UTF8) }
-    foreach ($key in 'name', 'phone', 'email') {
+    foreach ($key in 'name', 'firstname', 'initials', 'phone', 'email') {
         $value = (([string]$Details[$key]) -replace '[<>$|\x00-\x1F]', '' -replace '\s+', ' ').Trim()
         if ($value) { $known = @($known | Where-Object { $_ -notlike "$key=*" }) + "$key=$value" }
     }

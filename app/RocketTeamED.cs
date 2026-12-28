@@ -100,6 +100,8 @@ namespace RocketTeam
         string Get(string key, string otherwise) { return values.ContainsKey(key) ? values[key] : otherwise; }
 
         public string Name          { get { return Get("name", ""); }          set { values["name"] = value; } }
+        public string FirstName     { get { string own = Get("firstname", ""); return own != "" ? own : FirstOf(Name); }   set { values["firstname"] = value; } }
+        public string Initials      { get { string own = Get("initials", ""); return own != "" ? own : InitialsOf(Name); } set { values["initials"] = value; } }
         public string Phone         { get { return Get("phone", ""); }         set { values["phone"] = value; } }
         public string Email         { get { return Get("email", ""); }         set { values["email"] = value; } }
         public string NameChoice    { get { return Get("namechoice", "full"); }      set { values["namechoice"] = value; } }
@@ -112,26 +114,23 @@ namespace RocketTeam
 
         public void Save() { File.WriteAllLines(Files.Details, values.Select(pair => pair.Key + "=" + pair.Value).ToArray()); }
 
-        // The ways to write the name: key, text
-        public List<KeyValuePair<string, string>> Names()
+        // What the first name and the initials are if nobody types something else
+        public static string FirstOf(string name) { return name.Split(' ')[0]; }
+        public static string InitialsOf(string name)
         {
-            List<KeyValuePair<string, string>> names = new List<KeyValuePair<string, string>>();
-            string[] parts = Name.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 0) return names;
-            string last = parts[parts.Length - 1];
-            string[] before = parts.Take(parts.Length - 1).ToArray();
-            names.Add(new KeyValuePair<string, string>("full", String.Join(" ", parts)));
-            if (parts.Length > 1)
-            {
-                names.Add(new KeyValuePair<string, string>("first", parts[0]));
-                names.Add(new KeyValuePair<string, string>("last", String.Join(" ", before.Select(Initial).ToArray()) + " " + last));
-                names.Add(new KeyValuePair<string, string>("firstinitial", parts[0] + " " + Initial(last)));
-            }
-            names.Add(new KeyValuePair<string, string>("initials", String.Concat(parts.Select(part => part.Substring(0, 1).ToUpperInvariant()).ToArray())));
-            return names;
+            return String.Concat(name.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(part => part.Substring(0, 1).ToUpperInvariant()).ToArray());
         }
 
-        static string Initial(string part) { return part.Substring(0, 1).ToUpperInvariant() + "."; }
+        // The ways to write the name: key, text, what it is
+        public List<string[]> Names()
+        {
+            List<string[]> names = new List<string[]>();
+            if (Name == "") return names;
+            names.Add(new string[] { "full", Name, "Full name" });
+            names.Add(new string[] { "first", FirstName, "First name" });
+            names.Add(new string[] { "initials", Initials, "Initials" });
+            return names;
+        }
 
         // The contacts that are filled in: key, text, what it is
         public List<string[]> Contacts()
@@ -147,9 +146,8 @@ namespace RocketTeam
         public string ChosenName()
         {
             if (NameChoice == "other" && OtherName != "") return OtherName;
-            List<KeyValuePair<string, string>> names = Names();
-            if (names.Count == 0) return "";
-            return names.Any(pair => pair.Key == NameChoice) ? names.First(pair => pair.Key == NameChoice).Value : names[0].Value;
+            List<string[]> names = Names();
+            return names.Count == 0 ? "" : (names.FirstOrDefault(name => name[0] == NameChoice) ?? names[0])[1];
         }
 
         public string ChosenContact()
@@ -876,9 +874,9 @@ namespace RocketTeam
         {
             names.Controls.Clear();
             contacts.Controls.Clear();
-            foreach (KeyValuePair<string, string> name in details.Names())
+            foreach (string[] name in details.Names())
             {
-                RadioButton choice = new RadioButton { Text = name.Value, Tag = name.Key, AutoSize = true, UseMnemonic = false, Checked = name.Key == details.NameChoice };
+                RadioButton choice = new RadioButton { Text = name[1] + "   (" + name[2] + ")", Tag = name[0], AutoSize = true, UseMnemonic = false, Checked = name[0] == details.NameChoice };
                 choice.CheckedChanged += delegate { if (choice.Checked) otherChoice.Checked = false; };
                 names.Controls.Add(choice);
             }
@@ -931,17 +929,30 @@ namespace RocketTeam
     {
         public DetailsWindow(Details details) : base("Rocket Team ED: my details")
         {
-            TextBox name = Box(details.Name), phone = Box(details.Phone), email = Box(details.Email);
+            TextBox name = Box(details.Name), first = Box(details.FirstName), initials = Box(details.Initials), phone = Box(details.Phone), email = Box(details.Email);
             Add("Full name", name);
+            Add("First name", first);
+            Add("Initials or display name", initials);
             Add("Phone", phone);
             Add("Email", email);
             Label note = new Label { Text = "Leave out what you don't want to use. This stays on your PC.", AutoSize = true, ForeColor = Quiet, Margin = new Padding(0, 10, 0, 0) };
             Rows.Controls.Add(note);
+            // Typing the full name fills in the other two, until somebody changes those by hand
+            string before = details.Name;
+            name.TextChanged += delegate
+            {
+                string now = Clean(name.Text);
+                if (first.Text == Details.FirstOf(before)) first.Text = Details.FirstOf(now);
+                if (initials.Text == Details.InitialsOf(before)) initials.Text = Details.InitialsOf(now);
+                before = now;
+            };
             Button save = Button("Save", true), cancel = Button("Cancel", false);
             save.Click += delegate
             {
                 if (name.Text.Trim() == "") { note.Text = "Please fill in your name."; note.ForeColor = Color.FromArgb(180, 30, 30); name.Focus(); return; }
                 details.Name = Clean(name.Text);
+                details.FirstName = Clean(first.Text);
+                details.Initials = Clean(initials.Text);
                 details.Phone = Clean(phone.Text);
                 details.Email = Clean(email.Text);
                 details.Save();

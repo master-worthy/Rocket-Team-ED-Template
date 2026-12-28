@@ -19,7 +19,7 @@ You need Windows, and SolidWorks 2025 or newer that has been opened at least onc
     irm https://raw.githubusercontent.com/master-worthy/Rocket-Team-ED-Template/HEAD/online.ps1 | iex
     ```
 
-3. **Fill in your details** in the window that opens: your full name, phone and email. Leave out what you don't want to use, and click **Save**. They stay on your PC.
+3. **Fill in your details** in the window that opens: your full name, first name, initials (or any display name), phone and email. Leave out what you don't want to use, and click **Save**. They stay on your PC.
 
 If Windows asks for permission to make changes, click **Yes**. You only see this if Windows protects the SolidWorks folder on your PC.
 
@@ -81,7 +81,7 @@ Then:
 
 ## Name and contact
 
-The Rocket Team ED window offers your full name, first name, "A. Rao", "Asha R." or initials, and your phone, your email or the IITBRT email. It remembers what you chose last time.
+The Rocket Team ED window offers your full name, first name or initials, and your phone, your email or the IITBRT email. It remembers what you chose last time.
 
 - **To change them on the drawing that's open:** find **Rocket Team ED** in the Start menu, or click the rocket next to the clock. It works on older Rocket Team drawings too.
 - **To change your details:** click **My details** in that window.
