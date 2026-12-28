@@ -1000,7 +1000,7 @@ namespace RocketTeam
             Add("Initials or display name", initials);
             Add("Phone", phone);
             Add("Email", email);
-            Label note = new Label { Text = "Leave out what you don't want to use. This stays on your PC.", AutoSize = true, ForeColor = Quiet, Margin = new Padding(0, 10, 0, 0) };
+            Label note = new Label { Text = "This stays on your PC. You can edit it later under My details.", AutoSize = true, ForeColor = Quiet, Margin = new Padding(0, 10, 0, 0) };
             Rows.Controls.Add(note);
             // Typing the full name fills in the other two, until somebody changes those by hand
             string before = details.Name;

@@ -19,7 +19,7 @@ You need Windows, and SolidWorks 2025 or newer that has been opened at least onc
     irm https://raw.githubusercontent.com/master-worthy/Rocket-Team-ED-Template/HEAD/online.ps1 | iex
     ```
 
-3. **Fill in your details** in the window that opens: your full name, first name, initials (or any display name), phone and email. Leave out what you don't want to use, and click **Save**. They stay on your PC.
+3. **Fill in your details** in the window that opens: your full name, first name, initials (or any display name), phone and email. Then click **Save**. They stay on your PC, and you can [edit them later](#name-and-contact).
 
 If Windows asks for permission to make changes, click **Yes**. You only see this if Windows protects the SolidWorks folder on your PC.
 
